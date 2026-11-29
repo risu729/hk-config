@@ -6,7 +6,7 @@ min_version = "2026.10.19"
 [tools]
 hk = "2.14.0"
 pkl = "0.33.1"
-jactionlint = "v2.6.0"
+jactionlint = "v2.7.0"
 ghalint = "1.6.0"
 pinact = "5.0.2"
 zizmor = "1.33.1"
