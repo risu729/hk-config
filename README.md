@@ -145,6 +145,17 @@ steps = (helpers.pick(new Listing {
 }
 ```
 
+For a builtin outside the catalog, use `helpers.builtins` rather than importing hk's
+`Builtins.pkl` yourself. hk 2.15 and later reject a step built from a different hk release
+than the preset's `Config` ("Expected value of type `Step|Group`, but got type
+`Config#Step`"), and `helpers.builtins` always matches it:
+
+```pkl
+steps = (helpers.pick(new Listing { "yaml" })) {
+  ["terraform-lint"] = helpers.builtins.tf_lint
+}
+```
+
 `hk-validate` watches `hk.pkl`, `hk.local.pkl`, `.config/hk.pkl`, and
 `.config/hk.local.pkl`. Extend its `glob` for additional preset files. When amending this
 custom step, repeat `check = "hk validate"` until the [evaluator inheritance bug](https://github.com/risu729/hk-config/issues/124)
@@ -210,7 +221,7 @@ Extend [`renovate-config`](https://github.com/risu729/renovate-config) in your r
 | File | Purpose |
 |------|---------|
 | `presets.pkl` | `min_hk_version` (no hooks) |
-| `helpers.pkl` | `lintSteps()`, `pick()`, `standardHooks()` |
+| `helpers.pkl` | `lintSteps()`, `pick()`, `standardHooks()`, `builtins` |
 | `hk.pkl` | In-repo dogfood |
 | `AGENTS.md` | How to add catalog entries |
 
