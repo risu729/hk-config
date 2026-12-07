@@ -10,7 +10,8 @@ yamlLockExcludes: List<String> = List("pnpm-lock.yaml", "aube-lock.yaml")
 /// hk builtins from the same hk release as this preset's `Config`. Use these for steps
 /// outside the catalog instead of importing hk's `Builtins.pkl` directly: hk 2.15 and later
 /// reject steps whose `Config` comes from a different hk release than the preset's.
-builtins = Builtins
+/// A function, like `lintSteps()`, so evaluating this module does not render all builtins.
+function builtins(): Builtins = Builtins
 
 /// Build oxfmt with exclude-blacklist narrowing (see `oxfmtExcludesForPick`).
 function oxfmtStep(excludes: List<String>): Config.Step = (Builtins.oxfmt) {
