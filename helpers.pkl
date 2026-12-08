@@ -226,7 +226,26 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
           check = "hk validate"
         }
         ["pkl"] = Builtins.pkl
-        ["pkl-format"] = Builtins.pkl_format
+        ["pkl-format"] = new Config.Step {
+          types = Builtins.pkl_format.types
+          check_list_files = Builtins.pkl_format.check_list_files
+          // pkl ≥ 0.31: `pkl format --write` exits 0 after formatting (apple/pkl#1340). The
+          // builtin still accepts the exit code 11 of earlier versions with a script, and runs
+          // all its commands through `sh -c` for it, which Windows does not provide by default.
+          fix = new Config.CommandSpec {
+            command = new Config.Command { argv = List("pkl", "format", "--write", "{{files}}") }
+            effect = "write"
+          }
+          tests = (Builtins.pkl_format.tests) {
+            ["fix rejects invalid syntax"] = (Builtins.pkl_format.tests["fix good file"]) {
+              write { ["test.pkl"] = "x = = 1\n" }
+              expect {
+                code = 1
+                files { ["test.pkl"] = "x = = 1\n" }
+              }
+            }
+          }
+        }
       }
     }
   )
