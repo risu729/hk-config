@@ -300,19 +300,40 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       ["rumdl"] = rumdl
       ["yaml"] = yaml
       ["typos"] = new Config.Step {
-        // Keep the builtin patch/fix protocol; use brief GCC output for checks.
+        // Brief GCC output keeps check diagnostics on one line per typo.
         types = Builtins.typos.types
         check = new Config.CommandSpec {
           command = "typos --force-exclude --format brief {{ files }}"
           effect = "read"
         }
         diagnostic_format = "gcc"
-        check_diff = Builtins.typos.check_diff
+        // The builtin diff is a POSIX shell script, and a step without `shell` runs through
+        // `cmd.exe` on Windows, so Windows probes with `check` and runs `fix` when it fails.
+        check_diff = new Config.CommandSpec {
+          command = new Config.Script {
+            windows = ""
+            other = Builtins.typos.check_diff.command as String
+          }
+          effect = "read"
+        }
+        // The diff covers only typos with a single correction: a typo with several candidates,
+        // or one in a file name, is left out of the patch without a message. Rerun `check`
+        // after a patch applies so that those typos in the same files fail the hook.
+        check_after_diff = true
         fix = Builtins.typos.fix
         tests = (Builtins.typos.tests) {
-          // The native check returns 2 for typos; the builtin diff probe returns 1.
+          // The native check returns 2 for typos, where the builtin diff probe returns 1.
           ["check bad file"] = (Builtins.typos.tests["check bad file"]) {
             expect { code = 2 }
+          }
+          ["diff fails on an ambiguous typo next to a fixable one"] = (
+            Builtins.typos.tests["diff bad file"]
+          ) {
+            write { ["test.txt"] = "maintainance\nabour\n" }
+            expect {
+              code = 2
+              files { ["test.txt"] = "maintenance\nabour\n" }
+            }
           }
         }
       }
