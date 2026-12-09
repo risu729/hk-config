@@ -4,7 +4,7 @@
 min_version = "2026.10.19"
 
 [tools]
-hk = "2.15.0"
+hk = "2.16.0"
 pkl = "0.33.1"
 jactionlint = "v2.7.1"
 ghalint = "1.6.0"
