@@ -524,12 +524,18 @@ hk-config uses renovate-config.
 
 The shared configuration repositories are also used by other repositories of
 risu729 outside these six. Before changing a shared configuration, check how
-the change affects every consumer that is not archived. Find consumers with
-`gh search code <pin> --owner risu729`, using `risu729/renovate-config`,
-`risu729/hk-config` or `@risu729/tsconfigs` as the pin without quotes. Code
-search covers only default branches and excludes forks, and its results do not
-show whether a repository is archived, so check each one with
-`gh api repos/risu729/<repo> --jq .archived` and skip archived ones.
+the change affects every consumer that is not archived. A consumer pins a shared
+configuration in a configuration file: `.github/renovate.json` or
+`.github/renovate.json5`, `hk.pkl`, or `package.json`. A repository that only
+mentions a pin in its documentation is not a consumer. Find consumers with
+`gh api -X GET search/code -f q='<pin> user:risu729'`, using
+`risu729/renovate-config`, `risu729/hk-config` or `@risu729/tsconfigs` as the
+pin. Code search covers only default branches and excludes forks, so it misses a
+pin that exists only in an open pull request. Its results do not show whether a
+repository is archived, so list the repositories that are not archived with
+`gh api -X GET search/repositories -f q='user:risu729 archived:false'`, skip
+consumers missing from that list, and check the listed repositories that code
+search did not return for pins in open pull requests.
 
 When a change needs consumers to adapt, update them instead of adding backward
 compatibility to the shared configuration. Release the shared configuration
