@@ -73,8 +73,7 @@ helpers.pick(new Listing {
 | `hk` | `hk-validate`, `pkl`, `pkl-format` |
 
 The `yaml` steps read the consumer's `.ryl.toml`. Copy this repository's [`.ryl.toml`](.ryl.toml)
-unchanged; it is strict and explains each exception. A leftover `.yamllint.yaml` without a
-`.ryl.toml` makes ryl fail.
+unchanged; it is strict and explains each exception.
 
 #### Steps
 

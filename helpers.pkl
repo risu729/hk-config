@@ -325,7 +325,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
           tests = new Mapping {
             for (name, test in Builtins.ryl.tests) {
               // This step has no `check_diff`.
-              when (name != "diff bad file") {
+              when (test.run != "diff") {
                 [name] = test
               }
             }
@@ -337,7 +337,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
                 files { ["test.yaml"] = "foo: 0\n" }
               }
             }
-            ["fix fails on an unfixable finding"] = (Builtins.ryl.tests["fix good file"]) {
+            ["fix fails on a finding it cannot fix"] = (Builtins.ryl.tests["fix good file"]) {
               write { ["test.yaml"] = longLine }
               expect {
                 code = 1

@@ -26,6 +26,7 @@ key-ordering = "disable"
 
 [lint.rules.anchors]
 forbid-anchors-and-aliases = true
+forbid-aliases = true
 forbid-duplicated-anchors = true
 forbid-unused-anchors = true
 forbid-ambiguous-anchor-alias-names = true
@@ -35,6 +36,9 @@ forbid = "non-empty"
 
 [lint.rules.brackets]
 forbid = "non-empty"
+
+# `hyphens.dash-on-own-line` stays off: it chooses a layout (`-` alone above a mapping) rather
+# than catching a mistake, and the compact `- name:` form matches `ryl format`'s default.
 
 [lint.rules.comments]
 min-spaces-from-content = 1
