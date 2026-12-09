@@ -287,6 +287,14 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
     }
   )
   let (
+    ruff = new Config.Group {
+      steps {
+        ["ruff"] = Builtins.ruff
+        ["ruff-format"] = Builtins.ruff_format
+      }
+    }
+  )
+  let (
     yaml = new Config.Group {
       steps {
         ["yamllint"] = (Builtins.yamllint) {
@@ -317,6 +325,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       ["oxfmt"] = oxfmtStep(List())
       ["tombi"] = tombi
       ["rumdl"] = rumdl
+      ["ruff"] = ruff
       ["yaml"] = yaml
       ["typos"] = new Config.Step {
         // Brief GCC output keeps check diagnostics on one line per typo.
@@ -376,7 +385,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
 /// Group keys searched when [pick] names a step that is not a top-level catalog key.
 /// Add new groups here when introducing a catalog group.
 local const catalogGroupNames =
-  List("github-actions", "shell", "rust", "tombi", "rumdl", "yaml", "mise", "hygiene", "hk")
+  List("github-actions", "shell", "rust", "tombi", "rumdl", "ruff", "yaml", "mise", "hygiene", "hk")
 
 /// Resolve a step name from inside a catalog group (not a top-level pick key).
 function findCatalogStep(
