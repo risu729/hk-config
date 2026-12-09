@@ -1,18 +1,20 @@
 name: CI
 
-on:
+"on":
   push:
     branches:
       - main
   pull_request:
     branches:
       - main
-  workflow_dispatch:
+  workflow_dispatch: {}
   schedule:
     - cron: "0 0 * * SUN"
 
 concurrency:
-  group: ${{ github.workflow }}-${{ case(github.event_name == 'pull_request', github.event.pull_request.number, github.ref) }}
+  group: >-
+    ${{ github.workflow }}-${{ case(github.event_name == 'pull_request',
+    github.event.pull_request.number, github.ref) }}
   cancel-in-progress: true
 
 permissions: {}
@@ -57,7 +59,9 @@ jobs:
     name: CI Check
     needs:
       - lint
-    if: ${{ !cancelled() && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+    if: >-
+      ${{ !cancelled() && (contains(needs.*.result, 'failure')
+      || contains(needs.*.result, 'cancelled')) }}
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions: {}

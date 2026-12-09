@@ -4,9 +4,9 @@ amends "../presets.pkl"
 import "../helpers.pkl"
 
 // Upstream owns builtin coverage; test only the steps whose policy differs here: the stricter
-// jactionlint policy, the typos recheck after its diff, and pkl-format without the builtin's
-// `sh -c` script.
-local picked = helpers.pick(new Listing { "jactionlint"; "typos"; "pkl-format" })
+// jactionlint policy, the typos recheck after its diff, pkl-format without the builtin's
+// `sh -c` script, and strict ryl without its diff probe.
+local picked = helpers.pick(new Listing { "jactionlint"; "typos"; "pkl-format"; "ryl" })
 
 steps = (picked) {
   // hk scopes the steps of a config below the repository root to its directory, so the
@@ -26,6 +26,15 @@ steps = (picked) {
       for (name, test in picked["pkl-format"].tests) {
         [name] = (test) {
           files = test.write.keys.toList()
+        }
+      }
+    }
+  }
+  ["ryl"] = (picked["ryl"]) {
+    tests = new Mapping {
+      for (name, test in picked["ryl"].tests) {
+        [name] = (test) {
+          files = List("test.yaml")
         }
       }
     }

@@ -67,10 +67,14 @@ helpers.pick(new Listing {
 | `tombi` | `tombi`, `tombi-format` |
 | `rumdl` | `rumdl`, `rumdl-format` |
 | `ruff` | `ruff`, `ruff-format` |
-| `yaml` | `yamllint`, `yamlfmt` |
+| `yaml` | `ryl`, `ryl-format` |
 | `mise` | `mise-fmt`, `mise-tasks` |
 | `hygiene` | `newlines`, `trailing-whitespace`, `mixed-line-ending`, `byte-order-marker`, `fix-smart-quotes`, `check-merge-conflict`, `check-case-conflict`, `check-symlinks`, `destroyed-symlinks`, `forbid-submodules`, `check-shebang-scripts-are-executable`, `check-executables-have-shebangs` |
 | `hk` | `hk-validate`, `pkl`, `pkl-format` |
+
+The `yaml` steps read the consumer's `.ryl.toml`. Copy this repository's [`.ryl.toml`](.ryl.toml)
+unchanged; it is strict and explains each exception. A leftover `.yamllint.yaml` without a
+`.ryl.toml` makes ryl fail.
 
 #### Steps
 
@@ -114,8 +118,8 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 | `ruff` | `ruff` |
 | `ruff-format` | `ruff` |
 | `typos` | `typos` |
-| `yamllint` | `yamllint` |
-| `yamlfmt` | `yamlfmt` |
+| `ryl` | `aqua:owenlamont/ryl` |
+| `ryl-format` | `aqua:owenlamont/ryl` |
 | `hadolint` | `hadolint` |
 | `lychee` | `lychee` |
 | `betterleaks` | `betterleaks` |
