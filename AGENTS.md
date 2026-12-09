@@ -134,9 +134,15 @@ hook-level `stage = true`; step-level `stage` patterns only filter staged paths.
 
 **When plain `check` is enough:** check-only steps (`jactionlint`, `tombi lint`) or steps
 without `fix`. **Formatters with `fix`:** prefer builtins that already ship `check_diff` or
-`check_list_files` (oxfmt, shfmt, pinact, rumdl, yamlfmt) instead of a bare `check` + `fix`
+`check_list_files` (oxfmt, shfmt, pinact, rumdl, ryl-format) instead of a bare `check` + `fix`
 pair. Override `check_diff` / `check_list_files` only when stricter flags differ from the
 builtin probe.
+
+A probe must fail on every finding the step reports. In fix mode, hk skips both `fix` and
+`check` when the probe exits 0, so a `check_diff` that exits 0 while unfixable findings remain
+lets them through pre-commit. Drop such a probe (`check_diff = null`, `check_list_files =
+null`, `check_after_diff = false`) and let `fix` fail on what it leaves (catalog example:
+`ryl`).
 
 **Misconfiguration:** if `check_list_files` exits non-zero but prints **no paths**, hk treats
 that as a tool failure, not “files need fixing”.
@@ -209,7 +215,7 @@ Examples in this catalog:
 | `tombi` / `tombi-format` | Builtin `glob = **/*.toml` — `Cargo.lock` not matched |
 | `cargo-deny` glob | **Include** `Cargo.lock` as a trigger |
 | `oxfmt` | Tool ignores common JS lockfiles — no hk exclude |
-| `yamlfmt` / `yamllint` | `exclude = yamlLockExcludes` (`pnpm-lock.yaml`, `aube-lock.yaml`) |
+| `ryl` / `ryl-format` | `exclude = yamlLockExcludes` (`**/pnpm-lock.yaml`, `**/aube-lock.yaml`) |
 
 ### `batch`
 
@@ -292,7 +298,7 @@ avoid two formatters rewriting the same file in one hook.
 | Co-picked formatter | Paths excluded from oxfmt |
 | ------------------- | ----------------------- |
 | `tombi-format` | `**/*.toml` |
-| `yamlfmt` | `**/*.yml`, `**/*.yaml` |
+| `ryl-format` | `**/*.yml`, `**/*.yaml` |
 | `rumdl-format` | `**/*.md`, `**/*.markdown` |
 
 ### Profiles

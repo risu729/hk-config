@@ -4,8 +4,8 @@ module risu729.hk.helpers
 import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
 import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
 
-/// YAML lockfiles matched by yamlfmt/yamllint globs — formatters/linters have no built-in ignore.
-yamlLockExcludes: List<String> = List("pnpm-lock.yaml", "aube-lock.yaml")
+/// YAML lockfiles, at any depth, matched by the ryl steps' `types` — ryl has no built-in ignore.
+yamlLockExcludes: List<String> = List("**/pnpm-lock.yaml", "**/aube-lock.yaml")
 
 /// hk builtins from the same hk release as this preset's `Config`. Use these for steps
 /// outside the catalog instead of importing hk's `Builtins.pkl` directly: hk 2.15 and later
@@ -28,7 +28,7 @@ function oxfmtExcludesForPick(names: Listing<String>): List<String> =
         List()
     )
       + (
-        if (nameList.contains("yamlfmt") || nameList.contains("yaml"))
+        if (nameList.contains("ryl-format") || nameList.contains("yaml"))
           List("**/*.yml", "**/*.yaml")
         else
           List()
@@ -295,14 +295,59 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
     }
   )
   let (
+    // An over-long line: `line-length` has no fix.
+    longLine = "---\nfoo: \(IntSeq(1, 30).toList().join(" "))\n"
+  )
+  let (
     yaml = new Config.Group {
       steps {
-        ["yamllint"] = (Builtins.yamllint) {
-          // yamlfmt/yamllint globs match lockfiles; no built-in ignore
+        ["ryl"] = (Builtins.ryl) {
+          // `--strict`: warning-level findings fail too; plain `ryl check` exits 0 on them.
+          check = new Config.CommandSpec {
+            command = new Config.Command { argv = List("ryl", "check", "--strict", "{{files}}") }
+            effect = "read"
+          }
+          // `ryl check --diff` ignores strict and exits 0 when it changes nothing, so in fix
+          // mode hk would skip the step for a file whose only findings are unfixable (e.g. a
+          // long line). `ryl check --list-files` lists every linted file and exits 0, not the
+          // files that need fixes. Without both, `fix` runs and fails on what it leaves.
+          check_diff = null
+          check_list_files = null
+          check_after_diff = false
+          fix = new Config.CommandSpec {
+            command = new Config.Command {
+              argv = List("ryl", "check", "--strict", "--fix", "{{files}}")
+            }
+            effect = "write"
+          }
+          // `types = yaml` matches lockfiles; no built-in ignore
           exclude = yamlLockExcludes
+          tests = new Mapping {
+            for (name, test in Builtins.ryl.tests) {
+              // This step has no `check_diff`.
+              when (test.run != "diff") {
+                [name] = test
+              }
+            }
+            // The builtin test config reports a missing `---` as a warning.
+            ["check fails on a warning"] = (Builtins.ryl.tests["check good file"]) {
+              write { ["test.yaml"] = "foo: 0\n" }
+              expect {
+                code = 2
+                files { ["test.yaml"] = "foo: 0\n" }
+              }
+            }
+            ["fix fails on a finding it cannot fix"] = (Builtins.ryl.tests["fix good file"]) {
+              write { ["test.yaml"] = longLine }
+              expect {
+                code = 1
+                files { ["test.yaml"] = longLine }
+              }
+            }
+          }
         }
-        ["yamlfmt"] = (Builtins.yamlfmt) {
-          // same lockfile exclude as yamllint (see above)
+        ["ryl-format"] = (Builtins.ryl_format) {
+          // same lockfile exclude as ryl (see above)
           exclude = yamlLockExcludes
         }
       }

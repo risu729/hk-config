@@ -10,6 +10,7 @@ local picked =
     "pkl-format"
     "github-actions"
     "lychee"
+    "yaml"
   })
 
 steps = (picked) {
