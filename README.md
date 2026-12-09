@@ -66,6 +66,7 @@ helpers.pick(new Listing {
 | `rust` | `clippy`, `rustfmt`, `cargo-deny` |
 | `tombi` | `tombi`, `tombi-format` |
 | `rumdl` | `rumdl`, `rumdl-format` |
+| `ruff` | `ruff`, `ruff-format` |
 | `yaml` | `yamllint`, `yamlfmt` |
 | `mise` | `mise-fmt`, `mise-tasks` |
 | `hygiene` | `newlines`, `trailing-whitespace`, `mixed-line-ending`, `byte-order-marker`, `fix-smart-quotes`, `check-merge-conflict`, `check-case-conflict`, `check-symlinks`, `destroyed-symlinks`, `forbid-submodules`, `check-shebang-scripts-are-executable`, `check-executables-have-shebangs` |
@@ -110,6 +111,8 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 | `tombi-format` | `tombi` |
 | `rumdl` | `rumdl` |
 | `rumdl-format` | `rumdl` |
+| `ruff` | `ruff` |
+| `ruff-format` | `ruff` |
 | `typos` | `typos` |
 | `yamllint` | `yamllint` |
 | `yamlfmt` | `yamlfmt` |
