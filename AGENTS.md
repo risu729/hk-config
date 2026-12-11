@@ -132,7 +132,7 @@ hook-level `stage = true`; step-level `stage` patterns only filter staged paths.
 | On probe failure | Runs `fix` on narrowed files | hk tries **`git apply` first**; `fix` only if apply fails |
 | Good for | Tools with `--list-different` / `-l` | Tools with `-d` / `--diff` / patch output |
 
-**When plain `check` is enough:** check-only steps (`jactionlint`, `tombi lint`) or steps
+**When plain `check` is enough:** check-only steps (`tombi lint`) or steps
 without `fix`. **Formatters with `fix`:** prefer builtins that already ship `check_diff` or
 `check_list_files` (oxfmt, shfmt, pinact, rumdl, ryl-format) instead of a bare `check` + `fix`
 pair. Override `check_diff` / `check_list_files` only when stricter flags differ from the
@@ -147,8 +147,8 @@ null`, `check_after_diff = false`) and let `fix` fail on what it leaves (catalog
 **Misconfiguration:** if `check_list_files` exits non-zero but prints **no paths**, hk treats
 that as a tool failure, not “files need fixing”.
 
-Catalog examples: `pinact`, `zizmor`, `shfmt`, `rumdl-format` use `check_diff`; `oxfmt` keeps
-builtin `check_list_files`.
+Catalog examples: `pinact`, `zizmor`, `shfmt`, `rumdl-format`, `jactionlint` use `check_diff`;
+`oxfmt` keeps builtin `check_list_files`.
 
 ### Current hk behavior
 
@@ -245,7 +245,7 @@ Do not toggle `batch` for caching or tooling quirks; fix config or step design i
 
 **This catalog** — leave default `false` for fast native tools (`oxfmt`, `oxlint`, `pinact`,
 `zizmor`, `tombi`, `typos`, …). Keep builtin `batch = true` where hk sets it (`shfmt`,
-`shellcheck`). The custom `jactionlint` step keeps the workflow linter's batching.
+`shellcheck`, `jactionlint`).
 
 ### Template variables
 
