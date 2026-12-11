@@ -178,9 +178,44 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
           fix = "shfmt --write --simplify {{ files }}"
         }
         ["shellcheck"] = (Builtins.shellcheck) {
-          // `--external-sources` follows sourced files; not in builtin
-          check = "shellcheck --external-sources --format=gcc {{ files }}"
+          // `--external-sources` follows sourced files; not in builtin.
+          // `--enable=all` adds the optional checks, such as `[[ ]]` in bash (SC2292) and braces
+          // around variables (SC2250). SC2312 (check-extra-masked-returns) is excluded as in the
+          // jactionlint step's SHELLCHECK_OPTS, so scripts and workflow `run:` steps share one policy.
+          check =
+            "shellcheck --external-sources --enable=all --exclude=SC2312 --format=gcc {{ files }}"
           diagnostic_format = "gcc"
+          // The builtin probe runs without these options: it would exit 0 on a file whose only
+          // findings are optional checks, and hk would skip the step in fix mode.
+          check_diff =
+            "shellcheck --external-sources --enable=all --exclude=SC2312 --format=diff {{ files }}"
+          tests = (Builtins.shellcheck.tests) {
+            // The builtin's clean script leaves out the braces that SC2250 asks for.
+            local const braced = "#!/bin/sh\nx=$(date)\necho \"${x}\"\n"
+            ["diff autofixable file"] = (Builtins.shellcheck.tests["diff autofixable file"]) {
+              expect { files { ["test.sh"] = braced } }
+            }
+            ["diff file with unfixable findings"] = (
+              Builtins.shellcheck.tests["diff file with unfixable findings"]
+            ) {
+              expect {
+                files { ["test.sh"] = "#!/bin/sh\nunused=value\nx=$(date)\necho \"${x}\"\n" }
+              }
+            }
+            ["fix good file"] = (Builtins.shellcheck.tests["fix good file"]) {
+              write { ["test.sh"] = braced }
+              expect { files { ["test.sh"] = braced } }
+            }
+            // SC2250 is an optional check, off without `--enable=all`.
+            local const unbraced = "#!/bin/sh\nx=1\necho \"$x\"\n"
+            ["check fails on an optional check"] = (Builtins.shellcheck.tests["check good file"]) {
+              write { ["test.sh"] = unbraced }
+              expect {
+                code = 1
+                files { ["test.sh"] = unbraced }
+              }
+            }
+          }
         }
       }
     }
