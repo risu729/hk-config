@@ -1,22 +1,25 @@
 # ref: https://mise.jdx.dev/configuration.html
 #:schema https://mise.jdx.dev/schema/mise.json
 
-min_version = "2026.10.9"
+min_version = "2026.10.19"
 
 [tools]
-hk = "2.11.1"
-pkl = "0.33.0"
-jactionlint = "v2.5.0"
+hk = "2.16.0"
+pkl = "0.33.1"
+jactionlint = "v2.7.1"
 ghalint = "1.6.0"
 pinact = "5.0.2"
-zizmor = "1.32.0"
-shellcheck = "0.11.0"
+zizmor = "1.33.1"
+shellcheck = "0.12.0"
 lychee = "0.24.2"
-"npm:semantic-release" = "25.0.9"
+typos = "1.53.0"
+"aqua:owenlamont/ryl" = "0.30.0"
+# required for npm backend
+node = "26.15.0"
+"npm:semantic-release" = "26.0.2"
 
 [settings]
 lockfile = true
-lockfile_mode = "generate"
 
 [task_config]
 includes = ["tasks.toml"]

@@ -66,10 +66,14 @@ helpers.pick(new Listing {
 | `rust` | `clippy`, `rustfmt`, `cargo-deny` |
 | `tombi` | `tombi`, `tombi-format` |
 | `rumdl` | `rumdl`, `rumdl-format` |
-| `yaml` | `yamllint`, `yamlfmt` |
+| `ruff` | `ruff`, `ruff-format` |
+| `yaml` | `ryl`, `ryl-format` |
 | `mise` | `mise-fmt`, `mise-tasks` |
 | `hygiene` | `newlines`, `trailing-whitespace`, `mixed-line-ending`, `byte-order-marker`, `fix-smart-quotes`, `check-merge-conflict`, `check-case-conflict`, `check-symlinks`, `destroyed-symlinks`, `forbid-submodules`, `check-shebang-scripts-are-executable`, `check-executables-have-shebangs` |
 | `hk` | `hk-validate`, `pkl`, `pkl-format` |
+
+The `yaml` steps read the consumer's `.ryl.toml`. Copy this repository's [`.ryl.toml`](.ryl.toml)
+unchanged; it is strict and explains each exception.
 
 #### Steps
 
@@ -110,9 +114,11 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 | `tombi-format` | `tombi` |
 | `rumdl` | `rumdl` |
 | `rumdl-format` | `rumdl` |
+| `ruff` | `ruff` |
+| `ruff-format` | `ruff` |
 | `typos` | `typos` |
-| `yamllint` | `yamllint` |
-| `yamlfmt` | `yamlfmt` |
+| `ryl` | `aqua:owenlamont/ryl` |
+| `ryl-format` | `aqua:owenlamont/ryl` |
 | `hadolint` | `hadolint` |
 | `lychee` | `lychee` |
 | `betterleaks` | `betterleaks` |
@@ -142,6 +148,18 @@ steps = (helpers.pick(new Listing {
   ["tsc-api"] = (helpers.lintSteps()["tsc"]) {
     workspace_indicator = "tsconfig.api.json"
   }
+}
+```
+
+For a builtin outside the catalog, use `helpers.builtins()` rather than importing hk's
+`Builtins.pkl` yourself. hk 2.15.0 and later reject a step built from a different hk release
+than the preset's `Config` ("Expected value of type `Step|Group`, but got type
+`Config#Step`"). `helpers.builtins()` matches it as long as `presets.pkl` and `helpers.pkl`
+are imported at the same version:
+
+```pkl
+steps = (helpers.pick(new Listing { "yaml" })) {
+  ["terraform-lint"] = helpers.builtins().tf_lint
 }
 ```
 
@@ -210,7 +228,7 @@ Extend [`renovate-config`](https://github.com/risu729/renovate-config) in your r
 | File | Purpose |
 |------|---------|
 | `presets.pkl` | `min_hk_version` (no hooks) |
-| `helpers.pkl` | `lintSteps()`, `pick()`, `standardHooks()` |
+| `helpers.pkl` | `lintSteps()`, `pick()`, `standardHooks()`, `builtins()` |
 | `hk.pkl` | In-repo dogfood |
 | `AGENTS.md` | How to add catalog entries |
 

@@ -1,11 +1,17 @@
 /// Shared hk step helpers for risu729 projects.
 module risu729.hk.helpers
 
-import "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Builtins.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.11.1/hk@2.11.1#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
 
-/// YAML lockfiles matched by yamlfmt/yamllint globs — formatters/linters have no built-in ignore.
-yamlLockExcludes: List<String> = List("pnpm-lock.yaml", "aube-lock.yaml")
+/// YAML lockfiles, at any depth, matched by the ryl steps' `types` — ryl has no built-in ignore.
+yamlLockExcludes: List<String> = List("**/pnpm-lock.yaml", "**/aube-lock.yaml")
+
+/// hk builtins from the same hk release as this preset's `Config`. Use these for steps
+/// outside the catalog instead of importing hk's `Builtins.pkl` directly: hk 2.15 and later
+/// reject steps whose `Config` comes from a different hk release than the preset's.
+/// A function, like `lintSteps()`, so evaluating this module does not render all builtins.
+function builtins(): Builtins = Builtins
 
 /// Build oxfmt with exclude-blacklist narrowing (see `oxfmtExcludesForPick`).
 function oxfmtStep(excludes: List<String>): Config.Step = (Builtins.oxfmt) {
@@ -22,7 +28,7 @@ function oxfmtExcludesForPick(names: Listing<String>): List<String> =
         List()
     )
       + (
-        if (nameList.contains("yamlfmt") || nameList.contains("yaml"))
+        if (nameList.contains("ryl-format") || nameList.contains("yaml"))
           List("**/*.yml", "**/*.yaml")
         else
           List()
@@ -220,7 +226,26 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
           check = "hk validate"
         }
         ["pkl"] = Builtins.pkl
-        ["pkl-format"] = Builtins.pkl_format
+        ["pkl-format"] = new Config.Step {
+          types = Builtins.pkl_format.types
+          check_list_files = Builtins.pkl_format.check_list_files
+          // pkl ≥ 0.31: `pkl format --write` exits 0 after formatting (apple/pkl#1340). The
+          // builtin still accepts the exit code 11 of earlier versions with a script, and runs
+          // all its commands through `sh -c` for it, which Windows does not provide by default.
+          fix = new Config.CommandSpec {
+            command = new Config.Command { argv = List("pkl", "format", "--write", "{{files}}") }
+            effect = "write"
+          }
+          tests = (Builtins.pkl_format.tests) {
+            ["fix rejects invalid syntax"] = (Builtins.pkl_format.tests["fix good file"]) {
+              write { ["test.pkl"] = "x = = 1\n" }
+              expect {
+                code = 1
+                files { ["test.pkl"] = "x = = 1\n" }
+              }
+            }
+          }
+        }
       }
     }
   )
@@ -262,14 +287,67 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
     }
   )
   let (
+    ruff = new Config.Group {
+      steps {
+        ["ruff"] = Builtins.ruff
+        ["ruff-format"] = Builtins.ruff_format
+      }
+    }
+  )
+  let (
+    // An over-long line: `line-length` has no fix.
+    longLine = "---\nfoo: \(IntSeq(1, 30).toList().join(" "))\n"
+  )
+  let (
     yaml = new Config.Group {
       steps {
-        ["yamllint"] = (Builtins.yamllint) {
-          // yamlfmt/yamllint globs match lockfiles; no built-in ignore
+        ["ryl"] = (Builtins.ryl) {
+          // `--strict`: warning-level findings fail too; plain `ryl check` exits 0 on them.
+          check = new Config.CommandSpec {
+            command = new Config.Command { argv = List("ryl", "check", "--strict", "{{files}}") }
+            effect = "read"
+          }
+          // `ryl check --diff` ignores strict and exits 0 when it changes nothing, so in fix
+          // mode hk would skip the step for a file whose only findings are unfixable (e.g. a
+          // long line). `ryl check --list-files` lists every linted file and exits 0, not the
+          // files that need fixes. Without both, `fix` runs and fails on what it leaves.
+          check_diff = null
+          check_list_files = null
+          check_after_diff = false
+          fix = new Config.CommandSpec {
+            command = new Config.Command {
+              argv = List("ryl", "check", "--strict", "--fix", "{{files}}")
+            }
+            effect = "write"
+          }
+          // `types = yaml` matches lockfiles; no built-in ignore
           exclude = yamlLockExcludes
+          tests = new Mapping {
+            for (name, test in Builtins.ryl.tests) {
+              // This step has no `check_diff`.
+              when (test.run != "diff") {
+                [name] = test
+              }
+            }
+            // The builtin test config reports a missing `---` as a warning.
+            ["check fails on a warning"] = (Builtins.ryl.tests["check good file"]) {
+              write { ["test.yaml"] = "foo: 0\n" }
+              expect {
+                code = 2
+                files { ["test.yaml"] = "foo: 0\n" }
+              }
+            }
+            ["fix fails on a finding it cannot fix"] = (Builtins.ryl.tests["fix good file"]) {
+              write { ["test.yaml"] = longLine }
+              expect {
+                code = 1
+                files { ["test.yaml"] = longLine }
+              }
+            }
+          }
         }
-        ["yamlfmt"] = (Builtins.yamlfmt) {
-          // same lockfile exclude as yamllint (see above)
+        ["ryl-format"] = (Builtins.ryl_format) {
+          // same lockfile exclude as ryl (see above)
           exclude = yamlLockExcludes
         }
       }
@@ -292,21 +370,43 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       ["oxfmt"] = oxfmtStep(List())
       ["tombi"] = tombi
       ["rumdl"] = rumdl
+      ["ruff"] = ruff
       ["yaml"] = yaml
       ["typos"] = new Config.Step {
-        // Keep the builtin patch/fix protocol; use brief GCC output for checks.
+        // Brief GCC output keeps check diagnostics on one line per typo.
         types = Builtins.typos.types
         check = new Config.CommandSpec {
           command = "typos --force-exclude --format brief {{ files }}"
           effect = "read"
         }
         diagnostic_format = "gcc"
-        check_diff = Builtins.typos.check_diff
+        // The builtin diff is a POSIX shell script, and a step without `shell` runs through
+        // `cmd.exe` on Windows, so Windows probes with `check` and runs `fix` when it fails.
+        check_diff = new Config.CommandSpec {
+          command = new Config.Script {
+            windows = ""
+            other = Builtins.typos.check_diff.command as String
+          }
+          effect = "read"
+        }
+        // The diff covers only typos with a single correction: a typo with several candidates,
+        // or one in a file name, is left out of the patch without a message. Rerun `check`
+        // after a patch applies so that those typos in the same files fail the hook.
+        check_after_diff = true
         fix = Builtins.typos.fix
         tests = (Builtins.typos.tests) {
-          // The native check returns 2 for typos; the builtin diff probe returns 1.
+          // The native check returns 2 for typos, where the builtin diff probe returns 1.
           ["check bad file"] = (Builtins.typos.tests["check bad file"]) {
             expect { code = 2 }
+          }
+          ["diff fails on an ambiguous typo next to a fixable one"] = (
+            Builtins.typos.tests["diff bad file"]
+          ) {
+            write { ["test.txt"] = "maintainance\nabour\n" }
+            expect {
+              code = 2
+              files { ["test.txt"] = "maintenance\nabour\n" }
+            }
           }
         }
       }
@@ -330,7 +430,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
 /// Group keys searched when [pick] names a step that is not a top-level catalog key.
 /// Add new groups here when introducing a catalog group.
 local const catalogGroupNames =
-  List("github-actions", "shell", "rust", "tombi", "rumdl", "yaml", "mise", "hygiene", "hk")
+  List("github-actions", "shell", "rust", "tombi", "rumdl", "ruff", "yaml", "mise", "hygiene", "hk")
 
 /// Resolve a step name from inside a catalog group (not a top-level pick key).
 function findCatalogStep(
@@ -389,7 +489,6 @@ function standardHooks(
     steps = picked
   }
   ["fix"] = new Config.Hook {
-    fix = true
     steps = picked
   }
 }
