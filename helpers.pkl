@@ -517,6 +517,11 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       ["mise"] = mise
       ["lychee"] = (Builtins.lychee) {
         check = "lychee --no-progress --verbose {{ files }}"
+        // `types = text` matches lockfiles, which are generated, not written. mise.lock names each
+        // provenance signer by the URL of its release workflow under `.github/workflows/`, which
+        // is no page (404), and its `url_api` links call the GitHub API, which answers 403 once
+        // the unauthenticated rate limit is used up.
+        exclude = List("**/mise.lock", "**/mise.*.lock") + yamlLockExcludes
         profiles = List("flaky")
       }
       ["hygiene"] = hygiene

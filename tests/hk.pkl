@@ -5,9 +5,24 @@ import "../helpers.pkl"
 
 // Upstream owns builtin coverage; test only the steps whose policy differs here: the stricter
 // jactionlint policy, the typos recheck after its diff, pkl-format without the builtin's
-// `sh -c` script, strict ryl without its diff probe, and the custom mise lockfile check.
+// `sh -c` script, strict ryl without its diff probe, the lockfiles lychee skips, and the custom
+// mise lockfile check.
 local picked =
-  helpers.pick(new Listing { "jactionlint"; "typos"; "pkl-format"; "ryl"; "mise-lock" })
+  helpers.pick(new Listing { "jactionlint"; "typos"; "pkl-format"; "ryl"; "lychee"; "mise-lock" })
+
+// A link that lychee reports offline: a missing local file. It skips reserved hosts such as
+// `.invalid` without a request, so those would pass.
+local brokenLink = "url = \"file:///nonexistent/lockfile-link\"\n"
+
+local lockfiles =
+  List(
+    "mise.lock",
+    "mise.local.lock",
+    "config/mise/mise.personal.lock",
+    "pnpm-lock.yaml",
+    "worker/pnpm-lock.yaml",
+    ".mise/locks/npm-x/1.0.0/aube-lock.yaml",
+  )
 
 steps = (picked) {
   // hk scopes the steps of a config below the repository root to its directory, so the
@@ -37,6 +52,29 @@ steps = (picked) {
         [name] = (test) {
           files = List("test.yaml")
         }
+      }
+    }
+  }
+  ["lychee"] = (picked["lychee"]) {
+    tests {
+      // lychee fails if it gets any lockfile; the Markdown file has no link. hk scopes this
+      // config's steps to `tests/`, so the paths start with it.
+      ["check skips lockfiles"] {
+        run = "check"
+        tmpdir = true
+        write {
+          ["tests/README.md"] = "No links.\n"
+          for (path in lockfiles) {
+            ["tests/\(path)"] = brokenLink
+          }
+        }
+        expect { code = 0 }
+      }
+      ["check reads mise.toml"] {
+        run = "check"
+        tmpdir = true
+        write { ["tests/mise.toml"] = brokenLink }
+        expect { code = 2 }
       }
     }
   }
