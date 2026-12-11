@@ -216,6 +216,7 @@ Examples in this catalog:
 | `cargo-deny` glob | **Include** `Cargo.lock` as a trigger |
 | `oxfmt` | Tool ignores common JS lockfiles — no hk exclude |
 | `ryl` / `ryl-format` | `exclude = yamlLockExcludes` (`**/pnpm-lock.yaml`, `**/aube-lock.yaml`) |
+| `lychee` | `exclude` mise lockfiles (`**/mise.lock`, `**/mise.*.lock`) and `yamlLockExcludes` |
 
 ### `batch`
 
