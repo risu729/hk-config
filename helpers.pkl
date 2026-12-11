@@ -261,6 +261,8 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
                 "**/mise.lock",
                 "**/mise.*.lock",
                 "**/.mise/locks/**",
+                // The dependency sidecars of `.config/mise.toml` and `.config/mise/config.toml`
+                "**/.config/mise/locks/**",
                 "tasks.toml",
                 "tasks/**",
               )
