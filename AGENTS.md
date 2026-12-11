@@ -344,7 +344,8 @@ before typecheck), or extra `glob` entries (`checkJs`, `.astro`, …). Install `
 
 ## hk version bumps
 
-[`presets.pkl`](presets.pkl) inlines `min_hk_version = "x.y.z"` (no hooks). Consumer `hk.pkl`
+[`presets.pkl`](presets.pkl) inlines `min_hk_version = "x.y.z"` and
+`recheck_after_fix = true` (no hooks). Consumer `hk.pkl`
 sets top-level `steps` (or uses `standardHooks()` for explicit hooks).
 [Renovate](.github/renovate.json5) bumps hk `package://…` imports;
 [`renovate-config`](https://github.com/risu729/renovate-config) bumps
