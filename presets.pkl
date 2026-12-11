@@ -4,3 +4,7 @@
 amends "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
 
 min_hk_version = "2.16.0"
+
+// A check-only step can pass on a file before a later step's fix rewrites it. Check such files
+// again after the fixes instead of letting the rewritten file through unchecked.
+recheck_after_fix = true

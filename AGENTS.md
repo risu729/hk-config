@@ -132,7 +132,7 @@ hook-level `stage = true`; step-level `stage` patterns only filter staged paths.
 | On probe failure | Runs `fix` on narrowed files | hk tries **`git apply` first**; `fix` only if apply fails |
 | Good for | Tools with `--list-different` / `-l` | Tools with `-d` / `--diff` / patch output |
 
-**When plain `check` is enough:** check-only steps (`jactionlint`, `tombi lint`) or steps
+**When plain `check` is enough:** check-only steps (`tombi lint`) or steps
 without `fix`. **Formatters with `fix`:** prefer builtins that already ship `check_diff` or
 `check_list_files` (oxfmt, shfmt, pinact, rumdl, ryl-format) instead of a bare `check` + `fix`
 pair. Override `check_diff` / `check_list_files` only when stricter flags differ from the
@@ -147,8 +147,8 @@ null`, `check_after_diff = false`) and let `fix` fail on what it leaves (catalog
 **Misconfiguration:** if `check_list_files` exits non-zero but prints **no paths**, hk treats
 that as a tool failure, not “files need fixing”.
 
-Catalog examples: `pinact`, `zizmor`, `shfmt`, `rumdl-format` use `check_diff`; `oxfmt` keeps
-builtin `check_list_files`.
+Catalog examples: `pinact`, `zizmor`, `shfmt`, `rumdl-format`, `jactionlint` use `check_diff`;
+`oxfmt` keeps builtin `check_list_files`.
 
 ### Current hk behavior
 
@@ -246,7 +246,7 @@ Do not toggle `batch` for caching or tooling quirks; fix config or step design i
 
 **This catalog** — leave default `false` for fast native tools (`oxfmt`, `oxlint`, `pinact`,
 `zizmor`, `tombi`, `typos`, …). Keep builtin `batch = true` where hk sets it (`shfmt`,
-`shellcheck`). The custom `jactionlint` step keeps the workflow linter's batching.
+`shellcheck`, `jactionlint`).
 
 ### Template variables
 
@@ -345,7 +345,8 @@ before typecheck), or extra `glob` entries (`checkJs`, `.astro`, …). Install `
 
 ## hk version bumps
 
-[`presets.pkl`](presets.pkl) inlines `min_hk_version = "x.y.z"` (no hooks). Consumer `hk.pkl`
+[`presets.pkl`](presets.pkl) inlines `min_hk_version = "x.y.z"` and
+`recheck_after_fix = true` (no hooks). Consumer `hk.pkl`
 sets top-level `steps` (or uses `standardHooks()` for explicit hooks).
 [Renovate](.github/renovate.json5) bumps hk `package://…` imports;
 [`renovate-config`](https://github.com/risu729/renovate-config) bumps
@@ -385,17 +386,18 @@ Every push to `main` runs semantic-release
 ([`.github/workflows/release.yml`](.github/workflows/release.yml)), which
 creates a tag and a GitHub release. The release job does not wait for CI.
 Merging a PR therefore releases whatever its commit type implies. With the
-default `releaseRules` of `@semantic-release/commit-analyzer` (13.0.1, as
-resolved by `npm:semantic-release` 25.0.9; `lib/default-release-rules.js`):
+default `releaseRules` of `@semantic-release/commit-analyzer` (14.0.0-beta.5,
+as resolved by `npm:semantic-release` 26.0.2; `lib/default-release-rules.js`):
 
 - `feat` releases a minor version.
 - `fix` and `perf` release a patch version. A revert releases a patch only when
   its message contains `This reverts commit <sha>`, as GitHub's Revert button
-  produces; a bare `revert:` header releases nothing.
+  produces (the `revertPattern` of `conventional-changelog-angular` 9.4.0,
+  `src/parser.js`); a bare `revert:` header releases nothing.
 - A `BREAKING CHANGE:` footer, or `!` after the type such as
   `feat!: drop the lychee step`, releases a major version, even with a type such
   as `chore!:`. [`.releaserc.json`](.releaserc.json) sets
-  `breakingHeaderPattern`, and `conventional-commits-parser`
+  `breakingHeaderPattern`, and `conventional-commits-parser` 7.1.4
   (`dist/CommitParser.js`) adds a `BREAKING CHANGE` note when it matches.
 - Other types, such as `chore`, `ci`, `docs`, `refactor` and `test`, release
   nothing. Renovate uses `chore(deps)` and `ci(deps)` here, so dependency
