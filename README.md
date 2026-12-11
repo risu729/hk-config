@@ -75,6 +75,17 @@ helpers.pick(new Listing {
 The `yaml` steps read the consumer's `.ryl.toml`. Copy this repository's [`.ryl.toml`](.ryl.toml)
 unchanged; it is strict and explains each exception.
 
+The `tombi` steps read the consumer's `tombi.toml`. Extend this repository's
+[`tombi.toml`](tombi.toml) at the same release as `presets.pkl` (tombi ≥ 1.11.0), and add only
+repository-specific settings, such as `[[schemas]]`, below it:
+
+```toml
+extends = ["https://raw.githubusercontent.com/risu729/hk-config/<version>/tombi.toml"]
+```
+
+tombi downloads the extended file and keeps it in its cache for a day (`TOMBI_CACHE_TTL`); a
+lint with an empty or expired cache needs network access.
+
 #### Steps
 
 All pickable step keys and the **mise tools** to install for each (`hk install --mise`).
@@ -229,6 +240,7 @@ Extend [`renovate-config`](https://github.com/risu729/renovate-config) in your r
 |------|---------|
 | `presets.pkl` | `min_hk_version` (no hooks) |
 | `helpers.pkl` | `lintSteps()`, `pick()`, `standardHooks()`, `builtins()` |
+| `tombi.toml` | Shared tombi configuration for consumers to `extends` |
 | `hk.pkl` | In-repo dogfood |
 | `AGENTS.md` | How to add catalog entries |
 
