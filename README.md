@@ -163,10 +163,9 @@ steps = (helpers.pick(new Listing { "yaml" })) {
 }
 ```
 
-`hk-validate` watches `hk.pkl`, `hk.local.pkl`, `.config/hk.pkl`, and
-`.config/hk.local.pkl`. Extend its `glob` for additional preset files. When amending this
-custom step, repeat `check = "hk validate"` until the [evaluator inheritance bug](https://github.com/risu729/hk-config/issues/124)
-is fixed.
+`hk-validate` runs `hk validate --deny-warnings`, so configuration warnings fail the step. It
+watches `hk.pkl`, `hk.local.pkl`, `.config/hk.pkl`, and `.config/hk.local.pkl`. Extend its
+`glob` for additional preset files.
 
 ### Profiles (`flaky`)
 
@@ -184,6 +183,7 @@ run = """
 hk \
   {% if usage.flaky %}--profile flaky {% endif %}\
   {% if usage.lint %}check{% else %}fix{% endif %} \
+  {% if env.GITHUB_ACTIONS is defined %}--github-annotations {% endif %}\
   --all --no-progress --no-fail-fast
 """
 description = "Run hk linters and formatters."
