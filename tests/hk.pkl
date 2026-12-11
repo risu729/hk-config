@@ -4,7 +4,7 @@ amends "../presets.pkl"
 import "../helpers.pkl"
 
 // Upstream owns builtin coverage; test only the steps whose policy differs here: the stricter
-// jactionlint policy, the typos recheck after its diff, pkl-format without the builtin's
+// jactionlint policy and its fixes, the typos recheck after its diff, pkl-format without the builtin's
 // `sh -c` script, and strict ryl without its diff probe.
 local picked = helpers.pick(new Listing { "jactionlint"; "typos"; "pkl-format"; "ryl" })
 

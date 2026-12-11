@@ -128,10 +128,11 @@ Step options, override reasons, and CLI flags live in [`helpers.pkl`](helpers.pk
 
 ### GitHub Actions linting
 
-The `jactionlint` step runs the `pedantic` profile to check workflow syntax,
-expressions, security, and policy, including current GitHub runner labels. Every
-reported severity fails the check (`--strict-exit`). It is check-only and preserves
-the strict shellcheck options. The `github-actions` group also runs `zizmor --pedantic`
+The `jactionlint` step runs the `pedantic` profile to check workflows, composite actions
+under `.github/actions/`, and Dependabot configuration: syntax, expressions, security, and
+policy, including current GitHub runner labels. Every reported severity fails the check
+(`--strict-exit`). `hk fix` and pre-commit apply jactionlint's safe fixes and fail on the
+findings that remain. The step preserves the strict shellcheck options. The `github-actions` group also runs `zizmor --pedantic`
 for security audits, with `pinact` before the ghalint and zizmor steps.
 
 ### Repo-specific overrides
