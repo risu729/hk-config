@@ -68,7 +68,7 @@ helpers.pick(new Listing {
 | `rumdl` | `rumdl`, `rumdl-format` |
 | `ruff` | `ruff`, `ruff-format` |
 | `yaml` | `ryl`, `ryl-format` |
-| `mise` | `mise-fmt`, `mise-tasks` |
+| `mise` | `mise-fmt`, `mise-tasks`, `mise-lock` |
 | `hygiene` | `newlines`, `trailing-whitespace`, `mixed-line-ending`, `byte-order-marker`, `fix-smart-quotes`, `check-merge-conflict`, `check-case-conflict`, `check-symlinks`, `destroyed-symlinks`, `forbid-submodules`, `check-shebang-scripts-are-executable`, `check-executables-have-shebangs` |
 | `hk` | `hk-validate`, `pkl`, `pkl-format` |
 
@@ -104,6 +104,7 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 | `cargo-deny` | `cargo-deny` |
 | `mise-fmt` | `mise` |
 | `mise-tasks` | `mise` |
+| `mise-lock` | `mise` ≥ 2026.11.12 |
 | `hk-validate` | `hk` |
 | `pkl` | `pkl` |
 | `pkl-format` | `pkl` |
@@ -136,6 +137,10 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 | `tsc` | `npm:typescript` |
 
 Step options, override reasons, and CLI flags live in [`helpers.pkl`](helpers.pkl).
+
+`mise-lock` runs `mise lock --check`, which fails when `mise install --locked` would reject a
+lockfile or dependency sidecar of the project. hk cannot require a mise version, so set
+`min_version = "2026.11.12"` or later in `mise.toml`; older mise rejects the `--check` flag.
 
 ### GitHub Actions linting
 
