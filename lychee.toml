@@ -7,6 +7,11 @@ accept = [
 	"429",
 ]
 
-exclude_path = [".git"]
+exclude = [
+	# Renovate's regexes and templates in .github/renovate.json5: `https://raw\\.githubusercontent`
+	# is read as https://raw/ and `{{{newValue}}}` placeholders are not released versions.
+	'^https://raw/$',
+	'%7B%7B%7BnewValue%7D%7D%7D',
+]
 
 exclude_all_private = true

@@ -46,12 +46,19 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
     githubActions = new Config.Group {
       steps {
         ["jactionlint"] = new Config.Step {
-          // jactionlint >= 2.0 — pedantic enables the strongest offline policy.
-          // GCC output preserves severity and rule IDs for hk diagnostics.
-          glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")
-          batch = true
+          // jactionlint >= 2.0 — pedantic enables the strongest offline policy, and every
+          // reported severity fails (`--strict-exit`). The builtin runs the default profile, and
+          // its rules of level warn and info do not fail it. Its tests expect that profile, so
+          // this step copies its file selection instead of amending it.
+          glob = Builtins.jactionlint.glob
+          batch = Builtins.jactionlint.batch
+          diagnostic_format = Builtins.jactionlint.diagnostic_format
           check = "jactionlint --profile pedantic --strict-exit --format gcc {{ files }}"
-          diagnostic_format = "gcc"
+          // `hk util sarif-diff` prints a patch only when every finding, of any level, has a
+          // fix. Otherwise it fails without one, so `fix` runs and fails on what it leaves.
+          check_diff =
+            "hk util sarif-diff -- jactionlint --profile pedantic --format sarif {{ files }}"
+          fix = "jactionlint --profile pedantic --strict-exit --fix {{ files }}"
           // SC2312: check-extra-masked-returns. GitHub Actions runs bash with
           // pipefail, but shellcheck cannot detect that from workflow files.
           env {
@@ -147,6 +154,55 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
                     message = "poisoned cache"
                   }
                 }
+              }
+            }
+            // A finding with a safe fix in the first step, so the fix edits the middle of the file.
+            local const injectable =
+              valid.replaceAll(
+                "      - run: echo hello",
+                "      - run: echo \"${{ github.event.head_commit.message }}\"\n      - run: echo hello",
+              )
+            local const injectableFixed =
+              valid.replaceAll(
+                "      - run: echo hello",
+                """
+                      - run: echo "${HEAD_COMMIT_MESSAGE}"
+                        env:
+                          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+                      - run: echo hello
+                """,
+              )
+            ["diff patches a finding with a safe fix"] = new Config.StepTest {
+              run = "diff"
+              tmpdir = true
+              before = "git init"
+              files = List(workflow)
+              write { [workflow] = injectable }
+              expect { files { [workflow] = injectableFixed } }
+            }
+            ["fix applies a safe fix"] = new Config.StepTest {
+              run = "fix"
+              tmpdir = true
+              before = "git init"
+              files = List(workflow)
+              write { [workflow] = injectable }
+              expect { files { [workflow] = injectableFixed } }
+            }
+            // `continue-on-error` is an info-level finding without a fix.
+            local const unfixable =
+              valid.replaceAll(
+                "    timeout-minutes: 5\n",
+                "    timeout-minutes: 5\n    continue-on-error: true\n",
+              )
+            ["fix fails on an info finding it cannot fix"] = new Config.StepTest {
+              run = "fix"
+              tmpdir = true
+              before = "git init"
+              files = List(workflow)
+              write { [workflow] = unfixable }
+              expect {
+                code = 1
+                files { [workflow] = unfixable }
               }
             }
           }
@@ -297,10 +353,11 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
   let (
     hk = new Config.Group {
       steps {
-        ["hk-validate"] = new Config.Step {
-          // Not `Builtins.hk_test` (`hk test`); glob is consumer-specific — override in hk.pkl
+        ["hk-validate"] = (Builtins.hk_validate) {
+          // hk also loads `hk.local.pkl` and `.config/hk.local.pkl` in place of `hk.pkl`; the
+          // builtin watches only `hk.pkl` and `.config/hk.pkl`.
+          // Consumers extend this glob in hk.pkl for their own preset files.
           glob = List("hk.pkl", "hk.local.pkl", ".config/hk.pkl", ".config/hk.local.pkl")
-          check = "hk validate"
         }
         ["pkl"] = Builtins.pkl
         ["pkl-format"] = new Config.Step {
@@ -437,10 +494,9 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       ["oxlint"] = (Builtins.ox_lint) {
         // Builtin `--deny-warnings`; also fail on stale `oxlint-ignore` directives.
         // Oxlint does not lint CSS/HTML — see https://oxc.rs/docs/guide/usage/linter.html
-        // SARIF carries locations and rule IDs; native JSON is not ESLint JSON.
+        // `--format=sarif` keeps the builtin's SARIF output, which its `diagnostic_format` parses.
         check =
           "oxlint --deny-warnings --report-unused-disable-directives-severity error --format=sarif {{ files }}"
-        diagnostic_format = "sarif"
         fix =
           "oxlint --deny-warnings --report-unused-disable-directives-severity error --fix {{ files }}"
       }
