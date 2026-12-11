@@ -5,10 +5,18 @@ import "../helpers.pkl"
 
 // Upstream owns builtin coverage; test only the steps whose policy differs here: the stricter
 // jactionlint policy, the typos recheck after its diff, pkl-format without the builtin's
-// `sh -c` script, strict ryl without its diff probe, the lockfiles lychee skips, and the custom
-// mise lockfile check.
+// `sh -c` script, strict ryl without its diff probe, the lockfiles lychee skips, the custom
+// mise lockfile check, and shellcheck with its optional checks.
 local picked =
-  helpers.pick(new Listing { "jactionlint"; "typos"; "pkl-format"; "ryl"; "lychee"; "mise-lock" })
+  helpers.pick(new Listing {
+    "jactionlint"
+    "typos"
+    "pkl-format"
+    "ryl"
+    "lychee"
+    "mise-lock"
+    "shellcheck"
+  })
 
 // A link that lychee reports offline: a missing local file. It skips reserved hosts such as
 // `.invalid` without a request, so those would pass.
@@ -40,6 +48,15 @@ steps = (picked) {
   ["pkl-format"] = (picked["pkl-format"]) {
     tests = new Mapping {
       for (name, test in picked["pkl-format"].tests) {
+        [name] = (test) {
+          files = test.write.keys.toList()
+        }
+      }
+    }
+  }
+  ["shellcheck"] = (picked["shellcheck"]) {
+    tests = new Mapping {
+      for (name, test in picked["shellcheck"].tests) {
         [name] = (test) {
           files = test.write.keys.toList()
         }
