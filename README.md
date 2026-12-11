@@ -142,6 +142,11 @@ Step options, override reasons, and CLI flags live in [`helpers.pkl`](helpers.pk
 lockfile or dependency sidecar of the project. hk cannot require a mise version, so set
 `min_version = "2026.11.12"` or later in `mise.toml`; older mise rejects the `--check` flag.
 
+`shellcheck` runs every optional check (`--enable=all`), including SC2312, which reports a
+command substitution whose failure is masked, such as `echo "$(cmd)"`. Only the `jactionlint`
+step excludes SC2312, in workflow `run:` steps: GitHub Actions runs them with `pipefail`, which
+shellcheck cannot see there.
+
 ### GitHub Actions linting
 
 The `jactionlint` step runs the `pedantic` profile to check workflows, composite actions
