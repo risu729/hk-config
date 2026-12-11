@@ -344,7 +344,8 @@ before typecheck), or extra `glob` entries (`checkJs`, `.astro`, …). Install `
 
 ## hk version bumps
 
-[`presets.pkl`](presets.pkl) inlines `min_hk_version = "x.y.z"` (no hooks). Consumer `hk.pkl`
+[`presets.pkl`](presets.pkl) inlines `min_hk_version = "x.y.z"` and
+`recheck_after_fix = true` (no hooks). Consumer `hk.pkl`
 sets top-level `steps` (or uses `standardHooks()` for explicit hooks).
 [Renovate](.github/renovate.json5) bumps hk `package://…` imports;
 [`renovate-config`](https://github.com/risu729/renovate-config) bumps
@@ -384,17 +385,18 @@ Every push to `main` runs semantic-release
 ([`.github/workflows/release.yml`](.github/workflows/release.yml)), which
 creates a tag and a GitHub release. The release job does not wait for CI.
 Merging a PR therefore releases whatever its commit type implies. With the
-default `releaseRules` of `@semantic-release/commit-analyzer` (13.0.1, as
-resolved by `npm:semantic-release` 25.0.9; `lib/default-release-rules.js`):
+default `releaseRules` of `@semantic-release/commit-analyzer` (14.0.0-beta.5,
+as resolved by `npm:semantic-release` 26.0.2; `lib/default-release-rules.js`):
 
 - `feat` releases a minor version.
 - `fix` and `perf` release a patch version. A revert releases a patch only when
   its message contains `This reverts commit <sha>`, as GitHub's Revert button
-  produces; a bare `revert:` header releases nothing.
+  produces (the `revertPattern` of `conventional-changelog-angular` 9.4.0,
+  `src/parser.js`); a bare `revert:` header releases nothing.
 - A `BREAKING CHANGE:` footer, or `!` after the type such as
   `feat!: drop the lychee step`, releases a major version, even with a type such
   as `chore!:`. [`.releaserc.json`](.releaserc.json) sets
-  `breakingHeaderPattern`, and `conventional-commits-parser`
+  `breakingHeaderPattern`, and `conventional-commits-parser` 7.1.4
   (`dist/CommitParser.js`) adds a `BREAKING CHANGE` note when it matches.
 - Other types, such as `chore`, `ci`, `docs`, `refactor` and `test`, release
   nothing. Renovate uses `chore(deps)` and `ci(deps)` here, so dependency

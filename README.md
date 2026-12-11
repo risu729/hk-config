@@ -25,7 +25,7 @@ steps = helpers.pick(new Listing {
 
 Unknown step names fail at eval time.
 
-`presets.pkl` sets `min_hk_version` only. Assign `steps = helpers.pick(...)` to use hk's
+`presets.pkl` sets `min_hk_version` and `recheck_after_fix` only. Assign `steps = helpers.pick(...)` to use hk's
 implicit `check`, `fix`, and `pre-commit` hooks. `check` checks files; `fix` fixes without
 staging; `pre-commit` fixes and stages selected files while stashing unstaged changes.
 Use explicit hooks to customize these defaults, or `helpers.standardHooks(...)` to
@@ -165,10 +165,9 @@ steps = (helpers.pick(new Listing { "yaml" })) {
 }
 ```
 
-`hk-validate` watches `hk.pkl`, `hk.local.pkl`, `.config/hk.pkl`, and
-`.config/hk.local.pkl`. Extend its `glob` for additional preset files. When amending this
-custom step, repeat `check = "hk validate"` until the [evaluator inheritance bug](https://github.com/risu729/hk-config/issues/124)
-is fixed.
+`hk-validate` runs `hk validate --deny-warnings`, so configuration warnings fail the step. It
+watches `hk.pkl`, `hk.local.pkl`, `.config/hk.pkl`, and `.config/hk.local.pkl`. Extend its
+`glob` for additional preset files.
 
 ### Profiles (`flaky`)
 
@@ -186,6 +185,7 @@ run = """
 hk \
   {% if usage.flaky %}--profile flaky {% endif %}\
   {% if usage.lint %}check{% else %}fix{% endif %} \
+  {% if env.GITHUB_ACTIONS is defined %}--github-annotations {% endif %}\
   --all --no-progress --no-fail-fast
 """
 description = "Run hk linters and formatters."
@@ -215,6 +215,9 @@ jobs:
   when staging is intended; a step's `stage` patterns only filter what gets staged.
 - `check_first` defaults to `false`. Set it explicitly for a slow fixer that benefits
   from a probe. Diff probes still run in fix mode; list probes also run when staging fixes.
+- `presets.pkl` sets `recheck_after_fix = true`: in `hk fix` and pre-commit, when a step's fix
+  changes a file that a check-only step already passed, hk runs that check again on it after
+  the other steps, and the hook fails if the file no longer passes.
 - Picking `hygiene` rejects destroyed symlinks, submodules, and shebang scripts
   without executable permissions. Pick individual checks if a repo intentionally allows these.
 - Avoid `local steps` when amending the schema; use a distinct name such as `workerSteps`
@@ -229,7 +232,7 @@ Extend [`renovate-config`](https://github.com/risu729/renovate-config) in your r
 
 | File | Purpose |
 |------|---------|
-| `presets.pkl` | `min_hk_version` (no hooks) |
+| `presets.pkl` | `min_hk_version`, `recheck_after_fix` (no hooks) |
 | `helpers.pkl` | `lintSteps()`, `pick()`, `standardHooks()`, `builtins()` |
 | `hk.pkl` | In-repo dogfood |
 | `AGENTS.md` | How to add catalog entries |
