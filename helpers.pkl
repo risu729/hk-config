@@ -214,6 +214,46 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
           glob = List("tasks.toml", "tasks/**", "mise.toml", "mise/**")
           check = "mise task validate"
         }
+        ["mise-lock"] = new Config.Step {
+          // mise ≥ 2026.11.12 — `mise lock --check` (2026.11.10) fails, offline, when
+          // `mise install --locked` would reject a lockfile or a dependency sidecar. Before
+          // 2026.11.12 it also failed on platforms that a tool has no build for.
+          // It checks every lockfile of the project at once; no `{{ files }}`. The tools that
+          // tasks declare are locked too, so task files also trigger it.
+          glob =
+            Builtins.mise.glob
+              + List(
+                "**/mise.lock",
+                "**/mise.*.lock",
+                "**/.mise/locks/**",
+                "tasks.toml",
+                "tasks/**",
+              )
+          check = "mise lock --check"
+          tests {
+            ["check fails on a tool missing from the lockfile"] = new Config.StepTest {
+              tmpdir = true
+              before = "git init && mise trust --quiet mise.toml"
+              files = List("mise.toml")
+              write {
+                ["mise.toml"] =
+                  """
+                  [tools]
+                  hk = "2.16.0"
+
+                  [settings]
+                  lockfile = true
+
+                  """
+                ["mise.lock"] = ""
+              }
+              expect {
+                code = 1
+                stderr = "hk@2.16.0 is not in the lockfile"
+              }
+            }
+          }
+        }
       }
     }
   )

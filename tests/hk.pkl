@@ -5,8 +5,9 @@ import "../helpers.pkl"
 
 // Upstream owns builtin coverage; test only the steps whose policy differs here: the stricter
 // jactionlint policy, the typos recheck after its diff, pkl-format without the builtin's
-// `sh -c` script, and strict ryl without its diff probe.
-local picked = helpers.pick(new Listing { "jactionlint"; "typos"; "pkl-format"; "ryl" })
+// `sh -c` script, strict ryl without its diff probe, and the custom mise lockfile check.
+local picked =
+  helpers.pick(new Listing { "jactionlint"; "typos"; "pkl-format"; "ryl"; "mise-lock" })
 
 steps = (picked) {
   // hk scopes the steps of a config below the repository root to its directory, so the
