@@ -220,10 +220,11 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
   let (
     hk = new Config.Group {
       steps {
-        ["hk-validate"] = new Config.Step {
-          // Not `Builtins.hk_test` (`hk test`); glob is consumer-specific — override in hk.pkl
+        ["hk-validate"] = (Builtins.hk_validate) {
+          // hk also loads `hk.local.pkl` and `.config/hk.local.pkl` in place of `hk.pkl`; the
+          // builtin watches only `hk.pkl` and `.config/hk.pkl`.
+          // Consumers extend this glob in hk.pkl for their own preset files.
           glob = List("hk.pkl", "hk.local.pkl", ".config/hk.pkl", ".config/hk.local.pkl")
-          check = "hk validate"
         }
         ["pkl"] = Builtins.pkl
         ["pkl-format"] = new Config.Step {
