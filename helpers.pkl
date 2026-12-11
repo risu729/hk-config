@@ -361,10 +361,9 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       ["oxlint"] = (Builtins.ox_lint) {
         // Builtin `--deny-warnings`; also fail on stale `oxlint-ignore` directives.
         // Oxlint does not lint CSS/HTML — see https://oxc.rs/docs/guide/usage/linter.html
-        // SARIF carries locations and rule IDs; native JSON is not ESLint JSON.
+        // `--format=sarif` keeps the builtin's SARIF output, which its `diagnostic_format` parses.
         check =
           "oxlint --deny-warnings --report-unused-disable-directives-severity error --format=sarif {{ files }}"
-        diagnostic_format = "sarif"
         fix =
           "oxlint --deny-warnings --report-unused-disable-directives-severity error --fix {{ files }}"
       }
