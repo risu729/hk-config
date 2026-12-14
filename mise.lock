@@ -232,7 +232,7 @@ url = "https://nodejs.org/dist/v26.15.0/node-v26.15.0-win-x64.zip"
 
 [[tools."npm:semantic-release"]]
 version = "26.0.2"
-aube = { path = ".mise/locks/npm-semantic-release/26.0.2", digest = "sha256:0f3e9c2de9fdfa40ca558f63647e330efad60521f4b351858af839c4a3809a85" }
+aube = { path = ".mise/locks/npm-semantic-release/26.0.2", digest = "sha256:69d99e875c15da1c25afcac894df968693e67efcf21ea98f0e8c57f94d14f28a" }
 backend = "npm:semantic-release"
 specifiers = ["26.0.2"]
 
