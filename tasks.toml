@@ -17,5 +17,5 @@ hk \
 description = "Run hk linters and formatters."
 
 [test]
-description = "Test the custom jactionlint policy and diagnostics in temporary fixtures."
-run = "hk --cd tests test"
+description = "Test the shared steps and adapters."
+run = ["hk --cd tests test", "pkl test tests/oxfmt.pkl"]
