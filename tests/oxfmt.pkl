@@ -1,0 +1,35 @@
+amends "pkl:test"
+
+import "../helpers.pkl"
+import "../oxfmt.pkl"
+
+local picked = helpers.pick(new Listing { "oxfmt"; "tombi-format"; "yaml"; "rumdl" })
+local stock = picked["oxfmt"]
+local nativePicked = helpers.withNativeOxfmt(picked)
+local native = nativePicked["oxfmt"]
+
+facts {
+  ["the default step still supports stdin diff"] {
+    stock.check_diff == helpers.builtins().oxfmt.check_diff
+    stock.check_diff.command.argv.contains("--stdin-filepath")
+    stock.tests["diff bad file"].run == "diff"
+    stock.check_list_files == helpers.builtins().oxfmt.check_list_files
+  }
+  ["the standalone variant preserves the step name, check and fix"] {
+    nativePicked.keys == picked.keys
+    native.check == stock.check
+    native.fix == stock.fix
+    native.glob == stock.glob
+    native.exclude == List("**/*.toml", "**/*.yml", "**/*.yaml", "**/*.md", "**/*.markdown")
+    nativePicked["yaml"] == picked["yaml"]
+  }
+  ["the standalone variant omits only stdin diff and its tests"] {
+    native.check_diff == null
+    native.check_list_files == "oxfmt --list-different --no-error-on-unmatched-pattern {{ files }}"
+    native.tests.toMap() == stock.tests.toMap().filter((_, test) -> test.run != "diff")
+    native.tests.toMap().length == 4
+  }
+  ["the standalone adapter also works without the helpers wrapper"] {
+    oxfmt.withNativeOxfmt(picked) == nativePicked
+  }
+}

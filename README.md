@@ -35,6 +35,11 @@ build them from picked steps.
 When `oxfmt` is picked with formatters (`tombi`, `yaml`, `rumdl`, or their `*-format` steps), conflicting
 paths are auto-excluded from oxfmt.
 
+If mise installs `aqua:oxc-project/oxc/oxfmt` instead of the npm package, wrap your selection
+in `helpers.withNativeOxfmt(helpers.pick(...))`. Keep selecting `"oxfmt"` as before.
+The standalone binary checks and fixes files directly; it does not support the stdin diff probe.
+The same adapter is available from `oxfmt.pkl` for consumers that pin an older preset.
+
 #### Pick a whole group
 
 ```pkl

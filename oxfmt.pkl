@@ -1,0 +1,18 @@
+/// Adapt the selected oxfmt step for the standalone binary without requiring a specific hk release.
+module risu729.hk.oxfmt
+
+function withNativeOxfmt(picked: Mapping): Mapping = (picked) {
+  ["oxfmt"] = (picked["oxfmt"]) {
+    // The standalone binary has no stdin mode. Retain the file-based check and fix commands.
+    check_diff = null
+    // Keep hk's fix selection precise without formatting stdin to build a patch.
+    check_list_files = "oxfmt --list-different --no-error-on-unmatched-pattern {{ files }}"
+    tests = new Mapping {
+      for (name, test in picked["oxfmt"].tests) {
+        when (test.run != "diff") {
+          [name] = test
+        }
+      }
+    }
+  }
+}

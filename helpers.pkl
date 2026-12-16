@@ -4,6 +4,8 @@ module risu729.hk.helpers
 import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Builtins.pkl"
 import "package://github.com/jdx/hk/releases/download/v2.16.0/hk@2.16.0#/Config.pkl"
 
+import "./oxfmt.pkl"
+
 /// YAML lockfiles, at any depth, matched by the ryl steps' `types` — ryl has no built-in ignore.
 yamlLockExcludes: List<String> = List("**/pnpm-lock.yaml", "**/aube-lock.yaml")
 
@@ -623,6 +625,11 @@ function pick(names: Listing<String>): Mapping<String, Config.Step | Config.Grou
       (base) { ["oxfmt"] = oxfmtStep(oxfmtExcludesForPick(names)) }
     else
       base
+
+/// Preserve the selected oxfmt step when it is installed as a standalone binary.
+function withNativeOxfmt(
+  picked: Mapping<String, Config.Step | Config.Group>,
+): Mapping<String, Config.Step | Config.Group> = oxfmt.withNativeOxfmt(picked)
 
 /// Build explicit check, fix, and pre-commit hooks for picked steps.
 function standardHooks(
