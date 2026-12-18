@@ -4,16 +4,27 @@ amends "./presets.pkl"
 import "./helpers.pkl"
 
 local picked =
-  helpers.pick(new Listing {
-    "hk-validate"
-    "pkl"
-    "github-actions"
-    "ryl"
-    "shell"
-    "mise-policy"
-  })
+  helpers.withNativeOxfmt(
+    helpers.pick(new Listing {
+      "oxfmt"
+      "github-actions"
+      "tombi"
+      "rumdl"
+      "ryl"
+      "shell"
+      "mise"
+      "hygiene"
+      "betterleaks"
+      "hk-validate"
+      "pkl"
+    }),
+  )
 
 steps = (picked) {
+  // Native dependency sidecars belong to mise; formatters must not rewrite their digests.
+  ["oxfmt"] = (picked["oxfmt"]) {
+    exclude = picked["oxfmt"].exclude + List(".mise/locks/**/package.json")
+  }
   ["hk-validate"] = (picked["hk-validate"]) {
     glob =
       List(

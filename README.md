@@ -1,10 +1,11 @@
 # @risu729/hk-config
 
-Shared [hk](https://github.com/jdx/hk) presets and Pkl helpers for risu729 projects.
+Shared [hk](https://github.com/jdx/hk) presets and Pkl helpers for risu729
+projects.
 
-Design goal: **strict linters** (warnings as errors, stale suppressions reported, pedantic
-modes where available) with **opt-in** step selection. hk selects files; each tool enforces
-quality via CLI flags and its own config file.
+Design goal: **strict linters** (warnings as errors, stale suppressions
+reported, pedantic modes where available) with **opt-in** step selection. hk
+selects files; each tool enforces quality via CLI flags and its own config file.
 
 See [AGENTS.md](AGENTS.md) for how to extend the catalog.
 
@@ -25,31 +26,35 @@ steps = helpers.pick(new Listing {
 
 Unknown step names fail at eval time.
 
-Pick every catalog group and step that has files to check in the repository, even if it is
-only one file: a repository with a single `README.md` picks `rumdl`, and its `hk.pkl` alone
-is enough for `hk-validate` and `pkl`. Steps that read any text file (`hygiene`, `betterleaks`) apply
-to every repository. Pick a group by its key rather than listing all of its steps. Leave out
-an applicable step only when it cannot run in the repository, and say why in a comment in
-`hk.pkl` (risu, 2026-12-18).
+Pick every catalog group and step that has files to check in the repository,
+even if it is only one file: a repository with a single `README.md` picks
+`rumdl`, and its `hk.pkl` alone is enough for `hk-validate` and `pkl`. Steps
+that read any text file (`hygiene`, `betterleaks`) apply to every repository.
+Pick a group by its key rather than listing all of its steps. Leave out an
+applicable step only when it cannot run in the repository, and say why in a
+comment in `hk.pkl` (risu, 2026-12-18).
 
-`presets.pkl` sets `min_hk_version` and `recheck_after_fix` only. Assign `steps = helpers.pick(...)` to use hk's
-implicit `check`, `fix`, and `pre-commit` hooks. `check` checks files; `fix` fixes without
-staging; `pre-commit` fixes and stages selected files while stashing unstaged changes.
-Use explicit hooks to customize these defaults, or `helpers.standardHooks(...)` to
-build them from picked steps.
+`presets.pkl` sets `min_hk_version` and `recheck_after_fix` only. Assign
+`steps = helpers.pick(...)` to use hk's implicit `check`, `fix`, and
+`pre-commit` hooks. `check` checks files; `fix` fixes without staging;
+`pre-commit` fixes and stages selected files while stashing unstaged changes.
+Use explicit hooks to customize these defaults, or `helpers.standardHooks(...)`
+to build them from picked steps.
 
-`pick()` accepts **group keys** (whole group) or **step keys** (one step from inside a group).
-When `oxfmt` is picked with formatters (`tombi`, `ryl`, `rumdl`, or their `*-format` steps), conflicting
-paths are auto-excluded from oxfmt. With `mise` or `mise-fmt`, the root mise config files that
+`pick()` accepts **group keys** (whole group) or **step keys** (one step from
+inside a group). When `oxfmt` is picked with formatters (`tombi`, `ryl`,
+`rumdl`, or their `*-format` steps), conflicting paths are auto-excluded from
+oxfmt. With `mise` or `mise-fmt`, the root mise config files that
 `Builtins.mise.glob` matches are excluded too, so `mise fmt` alone formats them.
-The same files are excluded from `tombi-format` (alone or in the `tombi` group), because
-`mise fmt` indents with two spaces and the shared `tombi.toml` sets tabs. `mise fmt` formats
-`mise.<env>.toml` only under its `MISE_ENV`.
+The same files are excluded from `tombi-format` (alone or in the `tombi` group),
+because `mise fmt` indents with two spaces and the shared `tombi.toml` sets
+tabs. `mise fmt` formats `mise.<env>.toml` only under its `MISE_ENV`.
 
-If mise installs `aqua:oxc-project/oxc/oxfmt` instead of the npm package, wrap your selection
-in `helpers.withNativeOxfmt(helpers.pick(...))`. Keep selecting `"oxfmt"` as before.
-The standalone binary checks and fixes files directly; it does not support the stdin diff probe.
-The same adapter is available from `oxfmt.pkl` for consumers that pin an older preset.
+If mise installs `aqua:oxc-project/oxc/oxfmt` instead of the npm package, wrap
+your selection in `helpers.withNativeOxfmt(helpers.pick(...))`. Keep selecting
+`"oxfmt"` as before. The standalone binary checks and fixes files directly; it
+does not support the stdin diff probe. The same adapter is available from
+`oxfmt.pkl` for consumers that pin an older preset.
 
 ### Pick a whole group
 
@@ -66,9 +71,10 @@ helpers.pick(new Listing {
 })
 ```
 
-A group with one tool is named after it ([ADR 0006](docs/adr/0006-name-groups-after-their-tool.md)),
-so `ryl` and `pkl` name both a group and a step in it. `pick()` takes the group. To pick the
-step alone, add it with `findCatalogStep`:
+A group with one tool is named after it
+([ADR 0006](docs/adr/0006-name-groups-after-their-tool.md)), so `ryl` and `pkl`
+name both a group and a step in it. `pick()` takes the group. To pick the step
+alone, add it with `findCatalogStep`:
 
 ```pkl
 steps = (helpers.pick(new Listing { "rumdl" })) {
@@ -82,6 +88,8 @@ steps = (helpers.pick(new Listing { "rumdl" })) {
 - [biwa/hk.pkl](https://github.com/risu729/biwa/blob/main/hk.pkl)
 
 ### Catalog keys
+
+`pick()` takes these keys: a group key picks all of its steps.
 
 #### Groups
 
@@ -98,23 +106,25 @@ steps = (helpers.pick(new Listing { "rumdl" })) {
 | `hygiene` | `newlines`, `trailing-whitespace`, `mixed-line-ending`, `byte-order-marker`, `fix-smart-quotes`, `check-merge-conflict`, `check-case-conflict`, `check-symlinks`, `destroyed-symlinks`, `forbid-submodules`, `check-shebang-scripts-are-executable`, `check-executables-have-shebangs` |
 | `pkl` | `pkl`, `pkl-format` |
 
-The `ryl` steps read the consumer's `.ryl.toml`. Copy this repository's [`.ryl.toml`](.ryl.toml)
-unchanged; it is strict and explains each exception.
+The `ryl` steps read the consumer's `.ryl.toml`. Copy this repository's
+[`.ryl.toml`](.ryl.toml) unchanged; it is strict and explains each exception.
 
 The `tombi` steps read the consumer's `tombi.toml`. Extend this repository's
-[`tombi.toml`](tombi.toml) at the same release as `presets.pkl` (tombi ≥ 1.11.0), and add only
-repository-specific settings, such as `[[schemas]]`, below it:
+[`tombi.toml`](tombi.toml) at the same release as `presets.pkl` (tombi ≥
+1.11.0), and add only repository-specific settings, such as `[[schemas]]`, below
+it:
 
 ```toml
 extends = ["https://raw.githubusercontent.com/risu729/hk-config/<version>/tombi.toml"]
 ```
 
-tombi downloads the extended file and keeps it in its cache for a day (`TOMBI_CACHE_TTL`); a
-lint with an empty or expired cache needs network access.
+tombi downloads the extended file and keeps it in its cache for a day
+(`TOMBI_CACHE_TTL`); a lint with an empty or expired cache needs network access.
 
 #### Steps
 
-All pickable step keys and the **mise tools** to install for each (`hk install --mise`).
+All pickable step keys and the **mise tools** to install for each
+(`hk install --mise`).
 
 | Step | mise tools |
 | --- | --- |
@@ -158,16 +168,19 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 | `betterleaks` | `betterleaks` ≥ 2 |
 | `tsc` | `npm:typescript` |
 
-Step options, override reasons, and CLI flags live in [`helpers.pkl`](helpers.pkl).
+Step options, override reasons, and CLI flags live in
+[`helpers.pkl`](helpers.pkl).
 
-`mise-lock` runs `mise lock --check`, which fails when `mise install --locked` would reject a
-lockfile or dependency sidecar of the project. hk cannot require a mise version, so set
-`min_version = "2026.11.12"` or later in `mise.toml`; older mise rejects the `--check` flag.
+`mise-lock` runs `mise lock --check`, which fails when `mise install --locked`
+would reject a lockfile or dependency sidecar of the project. hk cannot require
+a mise version, so set `min_version = "2026.11.12"` or later in `mise.toml`;
+older mise rejects the `--check` flag.
 
 `mise-policy` checks the mise configs against the shared policy in
-[ADR 0003](docs/adr/0003-mise-policy.md): no `[task_config] includes`, and a root `mise.toml`
-with `lockfile = true` and the shared `lockfile_platforms`. It does not run on Windows. A
-repository with its own platform list keeps it in `mise.toml` and skips that rule:
+[ADR 0003](docs/adr/0003-mise-policy.md): no `[task_config] includes`, and a
+root `mise.toml` with `lockfile = true` and the shared `lockfile_platforms`. It
+does not run on Windows. A repository with its own platform list keeps it in
+`mise.toml` and skips that rule:
 
 ```pkl
 steps = (helpers.pick(new Listing { "mise" })) {
@@ -179,36 +192,41 @@ steps = (helpers.pick(new Listing { "mise" })) {
 }
 ```
 
-`shellcheck` runs every optional check (`--enable=all`), including SC2312, which reports a
-command substitution whose failure is masked, such as `echo "$(cmd)"`. Only the `arbitre`
-step excludes SC2312, in workflow `run:` steps: GitHub Actions runs them with `pipefail`, which
-shellcheck cannot see there.
+`shellcheck` runs every optional check (`--enable=all`), including SC2312, which
+reports a command substitution whose failure is masked, such as `echo "$(cmd)"`.
+Only the `arbitre` step excludes SC2312, in workflow `run:` steps: GitHub
+Actions runs them with `pipefail`, which shellcheck cannot see there.
 
 ### GitHub Actions linting
 
-The `arbitre` step (jactionlint before v3) runs the `pedantic` profile with the online checks to
-check workflows, every composite action (`**/action.y*ml`), and Dependabot configuration: syntax,
-expressions, security, and policy, including current GitHub runner labels. Every reported severity
-fails the check (`--strict-exit`). arbitre also covers the audits of zizmor and most policies of
-ghalint, so the group runs no separate step for them ([ADR
-0004](docs/adr/0004-lint-github-actions-with-arbitre.md) lists what it gives up). `--online` asks
-GitHub about the actions used (impostor commits, advisories, version comments); it reads
-`GITHUB_TOKEN` or `GH_TOKEN`, or `gh auth token`, and only warns when a lookup gets no answer, so
-pass `GITHUB_TOKEN: ${{ github.token }}` to the CI step that runs hk. `hk fix` and pre-commit apply
-arbitre's safe fixes and fail on the findings that remain. The step preserves the strict shellcheck
-options.
+The `arbitre` step (jactionlint before v3) runs the `pedantic` profile with the
+online checks to check workflows, every composite action (`**/action.y*ml`), and
+Dependabot configuration: syntax, expressions, security, and policy, including
+current GitHub runner labels. Every reported severity fails the check
+(`--strict-exit`). arbitre also covers the audits of zizmor and most policies of
+ghalint, so the group runs no separate step for them
+([ADR 0004](docs/adr/0004-lint-github-actions-with-arbitre.md) lists what it
+gives up). `--online` asks GitHub about the actions used (impostor commits,
+advisories, version comments); it reads `GITHUB_TOKEN` or `GH_TOKEN`, or
+`gh auth token`, and only warns when a lookup gets no answer, so pass
+`GITHUB_TOKEN: ${{ github.token }}` to the CI step that runs hk. `hk fix` and
+pre-commit apply arbitre's safe fixes and fail on the findings that remain. The
+step preserves the strict shellcheck options.
 
-The `gh-actions-lock` step keeps GitHub's workflow lockfile, `.github/workflows/actions.lock`, in
-step with the workflows ([ADR 0005](docs/adr/0005-lock-github-actions-with-the-workflow-lockfile.md)).
+The `gh-actions-lock` step keeps GitHub's workflow lockfile,
+`.github/workflows/actions.lock`, in step with the workflows
+([ADR 0005](docs/adr/0005-lock-github-actions-with-the-workflow-lockfile.md)).
 Workflows and same-repository actions reference exact release tags, such as
-`actions/checkout@v7.0.1`, never commit SHAs, and the lockfile records the commit of each tag,
-including the actions that composite actions use. `check` runs `gh-actions-lock --verify-local`,
-which is offline and fails when a `uses:` has no entry in the lockfile. `hk fix` and pre-commit
-resolve the missing entries through the GitHub API (with `GITHUB_TOKEN` or `GH_TOKEN`) and write
-the lockfile. The step runs when a workflow, the lockfile or any `action.yml` changes. Reference
-a same-repository action as `$/path`, not `./path`: gh-actions-lock follows `$/` and records the
-actions it uses, but never follows `./`. Renovate regenerates the lockfile when it updates an
-action, for the workflows the lockfile already lists.
+`actions/checkout@v7.0.1`, never commit SHAs, and the lockfile records the
+commit of each tag, including the actions that composite actions use. `check`
+runs `gh-actions-lock --verify-local`, which is offline and fails when a `uses:`
+has no entry in the lockfile. `hk fix` and pre-commit resolve the missing
+entries through the GitHub API (with `GITHUB_TOKEN` or `GH_TOKEN`) and write the
+lockfile. The step runs when a workflow, the lockfile or any `action.yml`
+changes. Reference a same-repository action as `$/path`, not `./path`:
+gh-actions-lock follows `$/` and records the actions it uses, but never follows
+`./`. Renovate regenerates the lockfile when it updates an action, for the
+workflows the lockfile already lists.
 
 ### Repo-specific overrides
 
@@ -227,11 +245,11 @@ steps = (helpers.pick(new Listing {
 }
 ```
 
-For a builtin outside the catalog, use `helpers.builtins()` rather than importing hk's
-`Builtins.pkl` yourself. hk 2.15.0 and later reject a step built from a different hk release
-than the preset's `Config` ("Expected value of type `Step|Group`, but got type
-`Config#Step`"). `helpers.builtins()` matches it as long as `presets.pkl` and `helpers.pkl`
-are imported at the same version:
+For a builtin outside the catalog, use `helpers.builtins()` rather than
+importing hk's `Builtins.pkl` yourself. hk 2.15.0 and later reject a step built
+from a different hk release than the preset's `Config` ("Expected value of type
+`Step|Group`, but got type `Config#Step`"). `helpers.builtins()` matches it as
+long as `presets.pkl` and `helpers.pkl` are imported at the same version:
 
 ```pkl
 steps = (helpers.pick(new Listing { "ryl" })) {
@@ -239,33 +257,39 @@ steps = (helpers.pick(new Listing { "ryl" })) {
 }
 ```
 
-`hk-validate` runs `hk validate --deny-warnings`, so configuration warnings fail the step. It
-watches `hk.pkl`, `hk.local.pkl`, `.config/hk.pkl`, and `.config/hk.local.pkl`. Extend its
-`glob` for additional preset files.
+`hk-validate` runs `hk validate --deny-warnings`, so configuration warnings fail
+the step. It watches `hk.pkl`, `hk.local.pkl`, `.config/hk.pkl`, and
+`.config/hk.local.pkl`. Extend its `glob` for additional preset files.
 
 ### Hook behavior
 
-- `hk fix` leaves changes unstaged by default. Use `--stage` or hook-level `stage = true`
-  when staging is intended; a step's `stage` patterns only filter what gets staged.
-- `check_first` defaults to `false`. Set it explicitly for a slow fixer that benefits
-  from a probe. Diff probes still run in fix mode; list probes also run when staging fixes.
-- `presets.pkl` sets `recheck_after_fix = true`: in `hk fix` and pre-commit, when a step's fix
-  changes a file that a check-only step already passed, hk runs that check again on it after
-  the other steps, and the hook fails if the file no longer passes.
+- `hk fix` leaves changes unstaged by default. Use `--stage` or hook-level
+  `stage = true` when staging is intended; a step's `stage` patterns only filter
+  what gets staged.
+- `check_first` defaults to `false`. Set it explicitly for a slow fixer that
+  benefits from a probe. Diff probes still run in fix mode; list probes also run
+  when staging fixes.
+- `presets.pkl` sets `recheck_after_fix = true`: in `hk fix` and pre-commit,
+  when a step's fix changes a file that a check-only step already passed, hk
+  runs that check again on it after the other steps, and the hook fails if the
+  file no longer passes.
 - Picking `hygiene` rejects destroyed symlinks, submodules, and shebang scripts
-  without executable permissions. Pick individual checks if a repo intentionally allows these.
-- Avoid `local steps` when amending the schema; use a distinct name such as `workerSteps`
-  until the [evaluator name-resolution bug](https://github.com/risu729/hk-config/issues/124) is fixed.
+  without executable permissions. Pick individual checks if a repo intentionally
+  allows these.
+- Avoid `local steps` when amending the schema; use a distinct name such as
+  `workerSteps` until the
+  [evaluator name-resolution bug](https://github.com/risu729/hk-config/issues/124)
+  is fixed.
 
 ### Updating
 
-Extend [`renovate-config`](https://github.com/risu729/renovate-config) in your repo — it bumps
-`presets.pkl` and `helpers.pkl` URL tags in `hk.pkl`.
+Extend [`renovate-config`](https://github.com/risu729/renovate-config) in your
+repo — it bumps `presets.pkl` and `helpers.pkl` URL tags in `hk.pkl`.
 
 ## Layout
 
 | File | Purpose |
-|------|---------|
+| ------ | --------- |
 | `presets.pkl` | `min_hk_version`, `recheck_after_fix` (no hooks) |
 | `helpers.pkl` | `lintSteps()`, `pick()`, `standardHooks()`, `builtins()` |
 | `tombi.toml` | Shared tombi configuration for consumers to `extends` |
