@@ -1,0 +1,12 @@
+/// Evaluate `pick()` with every catalog key under hk's own Pkl evaluator (pklr), which can
+/// reject what `pkl eval` and `pkl test` accept. `mise run test` runs `hk validate` here.
+amends "../../presets.pkl"
+
+import "../../helpers.pkl"
+
+steps =
+  helpers.pick(new Listing {
+    for (name in helpers.lintSteps().keys) {
+      name
+    }
+  })
