@@ -667,15 +667,6 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
         diagnostic_format = "sarif"
       }
       ["mise"] = mise
-      ["lychee"] = (Builtins.lychee) {
-        check = "lychee --no-progress --verbose {{ files }}"
-        // `types = text` matches lockfiles, which are generated, not written. mise.lock names each
-        // provenance signer by the URL of its release workflow under `.github/workflows/`, which
-        // is no page (404), and its `url_api` links call the GitHub API, which answers 403 once
-        // the unauthenticated rate limit is used up.
-        exclude = List("**/mise.lock", "**/mise.*.lock") + yamlLockExcludes
-        profiles = List("flaky")
-      }
       ["hygiene"] = hygiene
       // hk 2.17's builtin runs betterleaks 1 (`dir`, `--verbose`), which betterleaks 2 rejects.
       // Same argv as hk 2.18's builtin for betterleaks 2 (jdx/hk#2089); drop this override
@@ -783,20 +774,22 @@ local function tombiFormatWithoutMiseConfigs(step: Config.Step): Config.Step = (
   exclude = (step.exclude as List<String>) + Builtins.mise.glob
 }
 
+/// No `as Config.Step` / `as Config.Group` casts inside the amend bodies below: hk's evaluator
+/// fails on a cast to an imported type there with "Expected `Config` to be a type" (covered by
+/// tests/pick-all and tests/pick-steps).
 local function tombiFormatLeavesMiseConfigs(
   picked: Mapping<String, Config.Step | Config.Group>,
 ): Mapping<String, Config.Step | Config.Group> =
   if (picked.containsKey("tombi-format"))
     (picked) {
-      ["tombi-format"] = tombiFormatWithoutMiseConfigs(picked["tombi-format"] as Config.Step)
+      ["tombi-format"] = tombiFormatWithoutMiseConfigs(picked["tombi-format"])
     }
   else if (picked.containsKey("tombi"))
-    let (group = picked["tombi"] as Config.Group)
+    let (group = picked["tombi"])
       (picked) {
         ["tombi"] = (group) {
           steps {
-            ["tombi-format"] =
-              tombiFormatWithoutMiseConfigs(group.steps["tombi-format"] as Config.Step)
+            ["tombi-format"] = tombiFormatWithoutMiseConfigs(group.steps["tombi-format"])
           }
         }
       }

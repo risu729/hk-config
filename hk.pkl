@@ -9,7 +9,6 @@ local picked =
     "pkl"
     "pkl-format"
     "github-actions"
-    "lychee"
     "yaml"
     "shell"
     "mise-policy"

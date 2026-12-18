@@ -149,7 +149,6 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 | `ryl` | `aqua:owenlamont/ryl` |
 | `ryl-format` | `aqua:owenlamont/ryl` |
 | `hadolint` | `hadolint` |
-| `lychee` | `lychee` |
 | `betterleaks` | `betterleaks` ≥ 2 |
 | `tsc` | `npm:typescript` |
 
@@ -221,46 +220,6 @@ steps = (helpers.pick(new Listing { "yaml" })) {
 `hk-validate` runs `hk validate --deny-warnings`, so configuration warnings fail the step. It
 watches `hk.pkl`, `hk.local.pkl`, `.config/hk.pkl`, and `.config/hk.local.pkl`. Extend its
 `glob` for additional preset files.
-
-### Profiles (`flaky`)
-
-The `lychee` step sets `profiles = List("flaky")`, so it is skipped unless you pass
-`--profile flaky` (or `mise run check --flaky` / `--lint --flaky`).
-
-```toml
-# mise.toml
-[tasks.check]
-usage = '''
-flag "--lint" help="Run hk check instead of fix"
-flag "--flaky" help="Also enable hk flaky profile (lychee)"
-'''
-run = """
-hk \
-  {% if usage.flaky %}--profile flaky {% endif %}\
-  {% if usage.lint %}check{% else %}fix{% endif %} \
-  {% if env.GITHUB_ACTIONS is defined %}--github-annotations {% endif %}\
-  --all --no-progress --no-fail-fast
-"""
-description = "Run hk linters and formatters."
-```
-
-```yaml
-# .github/workflows/ci.yml
-jobs:
-  lint:
-    steps:
-      - name: Run check
-        if: github.event_name != 'schedule'
-        run: mise run check --lint
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-
-      - name: Run flaky check
-        if: github.event_name == 'schedule'
-        run: mise run check --lint --flaky
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-```
 
 ### Hook behavior
 

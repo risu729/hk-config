@@ -216,7 +216,6 @@ Examples in this catalog:
 | `cargo-deny` glob | **Include** `Cargo.lock` as a trigger |
 | `oxfmt` | Tool ignores common JS lockfiles — no hk exclude |
 | `ryl` / `ryl-format` | `exclude = yamlLockExcludes` (`**/pnpm-lock.yaml`, `**/aube-lock.yaml`) |
-| `lychee` | `exclude` mise lockfiles (`**/mise.lock`, `**/mise.*.lock`) and `yamlLockExcludes` |
 
 ### `batch`
 
@@ -315,7 +314,8 @@ Use hk **profiles** for steps that are slow, network-dependent, or prone to flak
 keep them off the default pre-commit / CI path and opt in explicitly (`--profile <name>` or
 a task flag). Do not use profiles to skip required lint on every commit.
 
-Example: `lychee` uses `profiles = List("flaky")`; see README for `mise run check --flaky`.
+No catalog step uses a profile now. `lychee`, the only one (`flaky`), was dropped with its
+link checks (risu, 2026-12-18).
 
 ### Shell file matching
 
@@ -379,7 +379,6 @@ runs `hk install --mise`, which installs the git hooks.
 | --- | --- |
 | Tests, then lint and format with fixes | `mise run check` |
 | Tests, then lint without fixes | `mise run check --lint` |
-| Also run the `flaky` profile (lychee) | `mise run check --flaky` |
 | Tests only | `mise run test` |
 
 Tasks live in [`mise.toml`](mise.toml) under `[tasks]`. Put a file task in
