@@ -21,8 +21,8 @@ The owner decided three rules for the mise configs of every repository that uses
 Rules that live only in documentation get missed by people and agents alike. Every consumer
 already runs this preset in CI, so a check here fails a pull request that breaks a rule.
 
-No hk builtin and no `hk util` subcommand reads TOML keys (hk 2.17.0
-[`src/cli/util/`][hk-util]), and a consumer cannot add an `hk util` subcommand.
+No hk builtin and no `hk util` subcommand ([`src/cli/util/`][hk-util]) reads TOML keys, and a
+consumer cannot add an `hk util` subcommand.
 
 ## Decision
 
@@ -47,8 +47,8 @@ How it works:
   mise, so no TOML tool is added. The command parses the file as plain TOML
   ([`get.rs`][mise-config-get]): no trust prompt, no network. The script reads whole tables
   because they print as TOML: a key alone prints a string without quotes, so `"true"` would
-  look like `true`. mise drops a `[settings]` table whose values have the wrong type, so the
-  check fails on it.
+  look like `true`. When mise loads settings, a value of the wrong type makes it warn
+  `invalid type` and ignore the file's settings, so the check fails on it.
 - `helpers.pkl` embeds the script with `read("checks/mise-policy.sh")`. A consumer imports
   `helpers.pkl` by URL, and pklr resolves the relative path against that URL
   ([`resource.rs`][pklr-read]; `https:` is allowed by
@@ -82,7 +82,7 @@ one; the other rules apply everywhere. The value must still be an array.
   pick `mise-policy` on its own.
 - A change to a rule is a change to the script, this ADR and the README in one pull request.
 - hk caches the evaluated config and tracks local imports, but not files that `read()` loads
-  (hk 2.17.0 [`load_config_cached_with`][hk-config-cache]). After editing the script locally,
+  ([`load_config_cached_with`][hk-config-cache]). After editing the script locally,
   run hk with `HK_CACHE=0`. CI and consumers are not affected: CI starts without a cache, and
   consumers read a fixed release.
 

@@ -32,8 +32,11 @@ get() {
 }
 
 # The value of a top-level key of a printed table, before any sub-table.
+# Values go through ENVIRON: BSD awk rejects a newline in a -v value.
 value() {
-	awk -v table="$1" -v key="$2" 'BEGIN {
+	TABLE=$1 KEY=$2 awk 'BEGIN {
+		table = ENVIRON["TABLE"]
+		key = ENVIRON["KEY"]
 		n = split(table, lines, "\n")
 		for (i = 1; i <= n && lines[i] !~ /^\[/; i++) {
 			if (index(lines[i], key " = ") == 1) {
@@ -46,8 +49,12 @@ value() {
 
 # ["b", "a"] or "b, a" or "b a" -> "a b"
 normalize() {
-	awk -v list="$1" 'BEGIN {
-		gsub(/[][",]/, " ", list)
+	LIST=$1 awk 'BEGIN {
+		list = ENVIRON["LIST"]
+		gsub(/\[/, " ", list)
+		gsub(/\]/, " ", list)
+		gsub(/"/, " ", list)
+		gsub(/,/, " ", list)
 		n = split(list, items, " ")
 		for (i = 2; i <= n; i++) {
 			item = items[i]
