@@ -134,7 +134,7 @@ hook-level `stage = true`; step-level `stage` patterns only filter staged paths.
 
 **When plain `check` is enough:** check-only steps (`tombi lint`) or steps
 without `fix`. **Formatters with `fix`:** prefer builtins that already ship `check_diff` or
-`check_list_files` (oxfmt, shfmt, pinact, rumdl, ryl-format) instead of a bare `check` + `fix`
+`check_list_files` (oxfmt, shfmt, rumdl, ryl-format) instead of a bare `check` + `fix`
 pair. Override `check_diff` / `check_list_files` only when stricter flags differ from the
 builtin probe.
 
@@ -147,7 +147,7 @@ null`, `check_after_diff = false`) and let `fix` fail on what it leaves (catalog
 **Misconfiguration:** if `check_list_files` exits non-zero but prints **no paths**, hk treats
 that as a tool failure, not “files need fixing”.
 
-Catalog examples: `pinact`, `zizmor`, `shfmt`, `rumdl-format`, `jactionlint` use `check_diff`;
+Catalog examples: `shfmt`, `rumdl-format`, `arbitre` use `check_diff`;
 `oxfmt` keeps builtin `check_list_files`.
 
 ### Current hk behavior
@@ -243,9 +243,9 @@ the whole run per chunk.
 
 Do not toggle `batch` for caching or tooling quirks; fix config or step design instead.
 
-**This catalog** — leave default `false` for fast native tools (`oxfmt`, `oxlint`, `pinact`,
-`zizmor`, `tombi`, `typos`, …). Keep builtin `batch = true` where hk sets it (`shfmt`,
-`shellcheck`, `jactionlint`).
+**This catalog** — leave default `false` for fast native tools (`oxfmt`, `oxlint`,
+`tombi`, `typos`, …). Keep builtin `batch = true` where hk sets it (`shfmt`,
+`shellcheck`, `arbitre`).
 
 ### Template variables
 
@@ -316,6 +316,8 @@ a task flag). Do not use profiles to skip required lint on every commit.
 
 No catalog step uses a profile now. `lychee`, the only one (`flaky`), was dropped with its
 link checks (risu, 2026-12-18).
+The `arbitre` step's online checks run on the default path, an approved exception
+([ADR 0004](docs/adr/0004-lint-github-actions-with-arbitre.md)).
 
 ### Shell file matching
 
