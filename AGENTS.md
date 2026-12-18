@@ -183,8 +183,8 @@ picked steps; custom hooks must use `new Config.Hook`.
 `pick()` accepts **group keys** (whole group) or **step keys** (one step from inside a group):
 
 ```pkl
-helpers.pick(new Listing { "hk" })           // all hk group steps
-helpers.pick(new Listing { "hk-validate" })  // hk validate only
+helpers.pick(new Listing { "pkl" })         // all pkl group steps
+helpers.pick(new Listing { "pkl-format" })  // pkl format only
 ```
 
 When adding a group, append its pick key to `catalogGroupNames` in [`helpers.pkl`](helpers.pkl).
@@ -244,8 +244,7 @@ the whole run per chunk.
 Do not toggle `batch` for caching or tooling quirks; fix config or step design instead.
 
 **This catalog** — leave default `false` for fast native tools (`oxfmt`, `oxlint`,
-`tombi`, `typos`, …). Keep builtin `batch = true` where hk sets it (`shfmt`,
-`shellcheck`, `arbitre`).
+`tombi`, …). Keep builtin `batch = true` where hk sets it (`shfmt`, `shellcheck`, `arbitre`).
 
 ### Template variables
 
