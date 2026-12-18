@@ -599,6 +599,8 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
           // `--` keeps a path that looks like a flag from being parsed as one.
           ["check file named like a flag"] = new Config.StepTest {
             files = List("--validate")
+            // Write the file in a temporary directory, not in the repository.
+            tmpdir = true
             write {
               // A fake GitHub PAT, split so secret scanners do not flag this file.
               ["--validate"] =
