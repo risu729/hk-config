@@ -6,7 +6,7 @@ import "../helpers.pkl"
 // Upstream owns builtin coverage; test only the steps whose policy differs here: the stricter
 // jactionlint policy, the typos recheck after its diff, pkl-format without the builtin's
 // `sh -c` script, strict ryl without its diff probe, the lockfiles lychee skips, the custom
-// mise lockfile check, and shellcheck with its optional checks.
+// mise lockfile check, shellcheck with its optional checks, and betterleaks 2 until hk 2.18.
 local picked =
   helpers.pick(new Listing {
     "jactionlint"
@@ -16,6 +16,7 @@ local picked =
     "lychee"
     "mise-lock"
     "shellcheck"
+    "betterleaks"
   })
 
 // A link that lychee reports offline: a missing local file. It skips reserved hosts such as
@@ -57,6 +58,15 @@ steps = (picked) {
   ["shellcheck"] = (picked["shellcheck"]) {
     tests = new Mapping {
       for (name, test in picked["shellcheck"].tests) {
+        [name] = (test) {
+          files = test.write.keys.toList()
+        }
+      }
+    }
+  }
+  ["betterleaks"] = (picked["betterleaks"]) {
+    tests = new Mapping {
+      for (name, test in picked["betterleaks"].tests) {
         [name] = (test) {
           files = test.write.keys.toList()
         }

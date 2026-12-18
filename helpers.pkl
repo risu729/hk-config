@@ -572,7 +572,29 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
         profiles = List("flaky")
       }
       ["hygiene"] = hygiene
-      ["betterleaks"] = Builtins.betterleaks
+      // hk 2.17's builtin runs betterleaks 1 (`dir`, `--verbose`), which betterleaks 2 rejects.
+      // Same argv as hk 2.18's builtin for betterleaks 2 (jdx/hk#2089); drop this override
+      // once the preset moves to hk 2.18. v2 scans its paths one after another, so batch them.
+      ["betterleaks"] = (Builtins.betterleaks) {
+        batch = true
+        batch_min_files = 200
+        check = new Config.CommandSpec {
+          command = new Config.Command {
+            // betterleaks 2 logs a line for every path at the default log level.
+            argv =
+              List(
+                "betterleaks",
+                "fs",
+                "--log-level=warn",
+                "--redact",
+                "--no-banner",
+                "--",
+                "{{files}}",
+              )
+          }
+          effect = "read"
+        }
+      }
       ["tsc"] = Builtins.tsc
       ["hk"] = hk
     }
