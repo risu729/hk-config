@@ -23,7 +23,13 @@ node = "26.15.1"
 # Create mise.lock for new configs as well (unset only maintains existing ones).
 # Lock mise's default platforms except Intel macOS and Windows.
 lockfile = true
-lockfile_platforms = ["linux-x64", "linux-x64-musl", "linux-arm64", "linux-arm64-musl", "macos-arm64"]
+lockfile_platforms = [
+  "linux-x64",
+  "linux-x64-musl",
+  "linux-arm64",
+  "linux-arm64-musl",
+  "macos-arm64",
+]
 
 [task_config]
 includes = ["tasks.toml"]
