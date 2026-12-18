@@ -4,12 +4,12 @@ amends "../presets.pkl"
 import "../helpers.pkl"
 
 // Upstream owns builtin coverage; test only the steps whose policy differs here: the stricter
-// jactionlint policy, pkl-format without the builtin's `sh -c` script, strict ryl without its
-// diff probe, the custom mise lockfile check, the mise policy script, shellcheck with its
-// optional checks, and betterleaks 2 until hk 2.18.
+// arbitre policy, pkl-format without the builtin's `sh -c` script, strict ryl without its diff
+// probe, the custom mise lockfile check, the mise policy script, shellcheck with its optional
+// checks, and betterleaks 2 until hk 2.18.
 local picked =
   helpers.pick(new Listing {
-    "jactionlint"
+    "arbitre"
     "pkl-format"
     "mise-lock"
     "mise-policy"

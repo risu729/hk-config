@@ -61,14 +61,20 @@ helpers.pick(new Listing { "pkl" })  // pkl, pkl-format
 
 ```pkl
 helpers.pick(new Listing {
-  "pkl-format"   // not the pkl step
-  "jactionlint"  // not the whole github-actions group
+  "pkl-format"  // not the pkl step
+  "arbitre"     // not the whole github-actions group
 })
 ```
 
-A group with one tool is named after it ([ADR 0004](docs/adr/0004-name-groups-after-their-tool.md)),
+A group with one tool is named after it ([ADR 0006](docs/adr/0006-name-groups-after-their-tool.md)),
 so `ryl` and `pkl` name both a group and a step in it. `pick()` takes the group. To pick the
-step alone, use `helpers.findCatalogStep("ryl", helpers.lintSteps())`.
+step alone, add it with `findCatalogStep`:
+
+```pkl
+steps = (helpers.pick(new Listing { "rumdl" })) {
+  ["ryl"] = helpers.findCatalogStep("ryl", helpers.lintSteps())  // not ryl-format
+}
+```
 
 ### Examples
 
@@ -81,7 +87,7 @@ step alone, use `helpers.findCatalogStep("ryl", helpers.lintSteps())`.
 
 | Key | Steps |
 | --- | --- |
-| `github-actions` | `jactionlint`, `pinact`, `ghalint`, `ghalint-action`, `zizmor` |
+| `github-actions` | `arbitre`, `gh-actions-lock` |
 | `shell` | `shfmt`, `shellcheck` |
 | `rust` | `clippy`, `rustfmt`, `cargo-deny` |
 | `tombi` | `tombi`, `tombi-format` |
@@ -112,11 +118,8 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 
 | Step | mise tools |
 | --- | --- |
-| `jactionlint` | `jactionlint`, `shellcheck` |
-| `pinact` | `pinact` |
-| `ghalint` | `ghalint` |
-| `ghalint-action` | `ghalint` |
-| `zizmor` | `zizmor` |
+| `arbitre` | `arbitre`, `shellcheck` |
+| `gh-actions-lock` | `gh-actions-lock` |
 | `shfmt` | `shfmt` |
 | `shellcheck` | `shellcheck` |
 | `clippy` | `cargo` |
@@ -177,19 +180,35 @@ steps = (helpers.pick(new Listing { "mise" })) {
 ```
 
 `shellcheck` runs every optional check (`--enable=all`), including SC2312, which reports a
-command substitution whose failure is masked, such as `echo "$(cmd)"`. Only the `jactionlint`
+command substitution whose failure is masked, such as `echo "$(cmd)"`. Only the `arbitre`
 step excludes SC2312, in workflow `run:` steps: GitHub Actions runs them with `pipefail`, which
 shellcheck cannot see there.
 
 ### GitHub Actions linting
 
-The `jactionlint` step runs the `pedantic` profile to check workflows, composite actions
-under `.github/actions/`, and Dependabot configuration: syntax, expressions, security, and
-policy, including current GitHub runner labels. Every reported severity fails the check
-(`--strict-exit`). `hk fix` and pre-commit apply jactionlint's safe fixes and fail on the
-findings that remain. The step preserves the strict shellcheck options. The `github-actions`
-group also runs `zizmor --pedantic` for security audits, with `pinact` before the ghalint and
-zizmor steps.
+The `arbitre` step (jactionlint before v3) runs the `pedantic` profile with the online checks to
+check workflows, every composite action (`**/action.y*ml`), and Dependabot configuration: syntax,
+expressions, security, and policy, including current GitHub runner labels. Every reported severity
+fails the check (`--strict-exit`). arbitre also covers the audits of zizmor and most policies of
+ghalint, so the group runs no separate step for them ([ADR
+0004](docs/adr/0004-lint-github-actions-with-arbitre.md) lists what it gives up). `--online` asks
+GitHub about the actions used (impostor commits, advisories, version comments); it reads
+`GITHUB_TOKEN` or `GH_TOKEN`, or `gh auth token`, and only warns when a lookup gets no answer, so
+pass `GITHUB_TOKEN: ${{ github.token }}` to the CI step that runs hk. `hk fix` and pre-commit apply
+arbitre's safe fixes and fail on the findings that remain. The step preserves the strict shellcheck
+options.
+
+The `gh-actions-lock` step keeps GitHub's workflow lockfile, `.github/workflows/actions.lock`, in
+step with the workflows ([ADR 0005](docs/adr/0005-lock-github-actions-with-the-workflow-lockfile.md)).
+Workflows and same-repository actions reference exact release tags, such as
+`actions/checkout@v7.0.1`, never commit SHAs, and the lockfile records the commit of each tag,
+including the actions that composite actions use. `check` runs `gh-actions-lock --verify-local`,
+which is offline and fails when a `uses:` has no entry in the lockfile. `hk fix` and pre-commit
+resolve the missing entries through the GitHub API (with `GITHUB_TOKEN` or `GH_TOKEN`) and write
+the lockfile. The step runs when a workflow, the lockfile or any `action.yml` changes. Reference
+a same-repository action as `$/path`, not `./path`: gh-actions-lock follows `$/` and records the
+actions it uses, but never follows `./`. Renovate regenerates the lockfile when it updates an
+action, for the workflows the lockfile already lists.
 
 ### Repo-specific overrides
 

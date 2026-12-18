@@ -1,4 +1,4 @@
-# 4. Name single-tool groups after the tool, split the hk group, and drop typos
+# 6. Name single-tool groups after the tool, split the hk group, and drop typos
 
 ## Status
 
@@ -18,9 +18,9 @@ Two catalog keys did not say what they run:
 January 2025 ([dotfiles#458](https://github.com/risu729/dotfiles/pull/458),
 [dotfiles#911](https://github.com/risu729/dotfiles/pull/911),
 [renovate-config#12](https://github.com/risu729/renovate-config/pull/12)), before agents wrote
-most of the code. Meanwhile 9 consumers carry 56 `.typos.toml` entries, almost all provider
-spellings and identifiers that typos misreads (such as `swiching` and `Infomation` in kogane),
-and the step once renamed files in fix mode (#311).
+most of the code. Meanwhile 8 consumers keep a typos config with 56 exceptions (46 words, 1
+identifier, 9 ignore patterns), such as provider spellings (`swiching` and `Infomation` in
+kogane) and project names, and the step once renamed files in fix mode (#311).
 
 ## Decision
 
@@ -33,7 +33,7 @@ and the step once renamed files in fix mode (#311).
 ## Consequences
 
 - Consumers rename `"yaml"` to `"ryl"` and `"hk"` to `"hk-validate"` plus `"pkl"`, and drop
-  `"typos"`, its `mise.toml` pin and `.typos.toml`.
+  `"typos"`, its `mise.toml` pin and its config (`.typos.toml` or `typos.toml`).
 - `ryl` and `pkl` name both a group and a step inside it. `pick()` takes the group; a consumer
   that wants the step alone uses `helpers.findCatalogStep("ryl", helpers.lintSteps())`.
 - Spelling mistakes are left to review.
