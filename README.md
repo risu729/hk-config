@@ -138,7 +138,7 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 | `ryl-format` | `aqua:owenlamont/ryl` |
 | `hadolint` | `hadolint` |
 | `lychee` | `lychee` |
-| `betterleaks` | `betterleaks` |
+| `betterleaks` | `betterleaks` ≥ 2 |
 | `tsc` | `npm:typescript` |
 
 Step options, override reasons, and CLI flags live in [`helpers.pkl`](helpers.pkl).
