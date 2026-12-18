@@ -12,6 +12,7 @@ local picked =
     "lychee"
     "yaml"
     "shell"
+    "mise-policy"
   })
 
 steps = (picked) {
