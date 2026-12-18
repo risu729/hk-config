@@ -1,0 +1,30 @@
+amends "pkl:test"
+
+import "../helpers.pkl"
+
+local miseGlob = helpers.builtins().mise.glob
+local groupPicked = helpers.pick(new Listing { "tombi"; "mise" })
+local stepPicked = helpers.pick(new Listing { "tombi-format"; "mise-fmt" })
+local withoutMise = helpers.pick(new Listing { "tombi" })
+local miseTasksPicked = helpers.pick(new Listing { "tombi"; "mise-tasks"; "mise-lock" })
+
+local function formatStep(picked: Mapping): Any =
+  if (picked.containsKey("tombi-format"))
+    picked["tombi-format"]
+  else
+    picked["tombi"].steps["tombi-format"]
+
+facts {
+  ["mise-fmt owns the root mise config files"] {
+    formatStep(groupPicked).exclude == miseGlob
+    formatStep(stepPicked).exclude == miseGlob
+    formatStep(groupPicked).exclude.contains("mise.toml")
+  }
+  ["tombi lint still checks the mise config files"] {
+    groupPicked["tombi"].steps["tombi"] == withoutMise["tombi"].steps["tombi"]
+  }
+  ["without mise-fmt tombi-format keeps every TOML file"] {
+    formatStep(withoutMise).exclude.isEmpty
+    formatStep(miseTasksPicked).exclude.isEmpty
+  }
+}

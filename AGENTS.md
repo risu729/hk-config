@@ -303,6 +303,12 @@ avoid two formatters rewriting the same file in one hook.
 | `rumdl-format` | `**/*.md`, `**/*.markdown` |
 | `mise-fmt` | files matching `Builtins.mise.glob` (root mise config files only) |
 
+`mise-fmt` also owns those root mise config files against `tombi-format`: `pick()` adds
+`Builtins.mise.glob` to the `tombi-format` exclude (the step or the one inside the `tombi`
+group) when `mise` or `mise-fmt` is picked. `mise fmt` has a fixed two-space indent and
+80-column arrays, and the shared `tombi.toml` indents with tabs, so a wrapped array fails one
+of the two. `tombi` lint still checks them.
+
 ### Profiles
 
 Use hk **profiles** for steps that are slow, network-dependent, or prone to flaky failures —
