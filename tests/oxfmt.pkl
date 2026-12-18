@@ -3,7 +3,7 @@ amends "pkl:test"
 import "../helpers.pkl"
 import "../oxfmt.pkl"
 
-local picked = helpers.pick(new Listing { "oxfmt"; "tombi-format"; "yaml"; "rumdl" })
+local picked = helpers.pick(new Listing { "oxfmt"; "tombi-format"; "ryl"; "rumdl" })
 local stock = picked["oxfmt"]
 local nativePicked = helpers.withNativeOxfmt(picked)
 local native = nativePicked["oxfmt"]
@@ -24,7 +24,7 @@ facts {
     native.fix == stock.fix
     native.glob == stock.glob
     native.exclude == List("**/*.toml", "**/*.yml", "**/*.yaml", "**/*.md", "**/*.markdown")
-    nativePicked["yaml"] == picked["yaml"]
+    nativePicked["ryl"] == picked["ryl"]
   }
   ["the standalone variant omits only stdin diff and its tests"] {
     native.check_diff == null

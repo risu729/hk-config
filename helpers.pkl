@@ -30,7 +30,7 @@ function oxfmtExcludesForPick(names: Listing<String>): List<String> =
         List()
     )
       + (
-        if (nameList.contains("ryl-format") || nameList.contains("yaml"))
+        if (nameList.contains("ryl-format") || nameList.contains("ryl"))
           List("**/*.yml", "**/*.yaml")
         else
           List()
@@ -468,14 +468,16 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
     }
   )
   let (
-    hk = new Config.Group {
+    hkValidate = (Builtins.hk_validate) {
+      // hk also loads `hk.local.pkl` and `.config/hk.local.pkl` in place of `hk.pkl`; the
+      // builtin watches only `hk.pkl` and `.config/hk.pkl`.
+      // Consumers extend this glob in hk.pkl for their own preset files.
+      glob = List("hk.pkl", "hk.local.pkl", ".config/hk.pkl", ".config/hk.local.pkl")
+    }
+  )
+  let (
+    pklGroup = new Config.Group {
       steps {
-        ["hk-validate"] = (Builtins.hk_validate) {
-          // hk also loads `hk.local.pkl` and `.config/hk.local.pkl` in place of `hk.pkl`; the
-          // builtin watches only `hk.pkl` and `.config/hk.pkl`.
-          // Consumers extend this glob in hk.pkl for their own preset files.
-          glob = List("hk.pkl", "hk.local.pkl", ".config/hk.pkl", ".config/hk.local.pkl")
-        }
         ["pkl"] = Builtins.pkl
         ["pkl-format"] = new Config.Step {
           types = Builtins.pkl_format.types
@@ -550,7 +552,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
     longLine = "---\nfoo: \(IntSeq(1, 30).toList().join(" "))\n"
   )
   let (
-    yaml = new Config.Group {
+    rylGroup = new Config.Group {
       steps {
         ["ryl"] = (Builtins.ryl) {
           // `--strict`: warning-level findings fail too; plain `ryl check` exits 0 on them.
@@ -621,45 +623,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       ["tombi"] = tombi
       ["rumdl"] = rumdl
       ["ruff"] = ruff
-      ["yaml"] = yaml
-      ["typos"] = new Config.Step {
-        // Brief GCC output keeps check diagnostics on one line per typo.
-        types = Builtins.typos.types
-        check = new Config.CommandSpec {
-          command = "typos --force-exclude --format brief {{ files }}"
-          effect = "read"
-        }
-        diagnostic_format = "gcc"
-        // The builtin diff is a POSIX shell script, and a step without `shell` runs through
-        // `cmd.exe` on Windows, so Windows probes with `check` and runs `fix` when it fails.
-        check_diff = new Config.CommandSpec {
-          command = new Config.Script {
-            windows = ""
-            other = Builtins.typos.check_diff.command as String
-          }
-          effect = "read"
-        }
-        // The diff covers only typos with a single correction: a typo with several candidates,
-        // or one in a file name, is left out of the patch without a message. Rerun `check`
-        // after a patch applies so that those typos in the same files fail the hook.
-        check_after_diff = true
-        fix = Builtins.typos.fix
-        tests = (Builtins.typos.tests) {
-          // The native check returns 2 for typos, where the builtin diff probe returns 1.
-          ["check bad file"] = (Builtins.typos.tests["check bad file"]) {
-            expect { code = 2 }
-          }
-          ["diff fails on an ambiguous typo next to a fixable one"] = (
-            Builtins.typos.tests["diff bad file"]
-          ) {
-            write { ["test.txt"] = "maintainance\nabour\n" }
-            expect {
-              code = 2
-              files { ["test.txt"] = "maintenance\nabour\n" }
-            }
-          }
-        }
-      }
+      ["ryl"] = rylGroup
       ["hadolint"] = (Builtins.hadolint) {
         // `--failure-threshold none` reports all severities; builtin default is `info`
         // SARIF preserves finding severity and Dockerfile rule IDs.
@@ -707,13 +671,14 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
         }
       }
       ["tsc"] = Builtins.tsc
-      ["hk"] = hk
+      ["hk-validate"] = hkValidate
+      ["pkl"] = pklGroup
     }
 
 /// Group keys searched when [pick] names a step that is not a top-level catalog key.
 /// Add new groups here when introducing a catalog group.
 local const catalogGroupNames =
-  List("github-actions", "shell", "rust", "tombi", "rumdl", "ruff", "yaml", "mise", "hygiene", "hk")
+  List("github-actions", "shell", "rust", "tombi", "rumdl", "ruff", "ryl", "mise", "hygiene", "pkl")
 
 /// Resolve a step name from inside a catalog group (not a top-level pick key).
 function findCatalogStep(

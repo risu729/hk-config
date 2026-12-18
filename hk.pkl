@@ -7,9 +7,8 @@ local picked =
   helpers.pick(new Listing {
     "hk-validate"
     "pkl"
-    "pkl-format"
     "github-actions"
-    "yaml"
+    "ryl"
     "shell"
     "mise-policy"
   })

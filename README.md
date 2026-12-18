@@ -27,7 +27,7 @@ Unknown step names fail at eval time.
 
 Pick every catalog group and step that has files to check in the repository, even if it is
 only one file: a repository with a single `README.md` picks `rumdl`, and its `hk.pkl` alone
-is enough for `hk`. Steps that read any text file (`hygiene`, `betterleaks`) apply
+is enough for `hk-validate` and `pkl`. Steps that read any text file (`hygiene`, `betterleaks`) apply
 to every repository. Pick a group by its key rather than listing all of its steps. Leave out
 an applicable step only when it cannot run in the repository, and say why in a comment in
 `hk.pkl` (risu, 2026-12-18).
@@ -39,7 +39,7 @@ Use explicit hooks to customize these defaults, or `helpers.standardHooks(...)` 
 build them from picked steps.
 
 `pick()` accepts **group keys** (whole group) or **step keys** (one step from inside a group).
-When `oxfmt` is picked with formatters (`tombi`, `yaml`, `rumdl`, or their `*-format` steps), conflicting
+When `oxfmt` is picked with formatters (`tombi`, `ryl`, `rumdl`, or their `*-format` steps), conflicting
 paths are auto-excluded from oxfmt. With `mise` or `mise-fmt`, the root mise config files that
 `Builtins.mise.glob` matches are excluded too, so `mise fmt` alone formats them.
 The same files are excluded from `tombi-format` (alone or in the `tombi` group), because
@@ -54,17 +54,21 @@ The same adapter is available from `oxfmt.pkl` for consumers that pin an older p
 ### Pick a whole group
 
 ```pkl
-helpers.pick(new Listing { "hk" })  // hk-validate, pkl, pkl-format
+helpers.pick(new Listing { "pkl" })  // pkl, pkl-format
 ```
 
 ### Pick specific steps only
 
 ```pkl
 helpers.pick(new Listing {
-  "hk-validate"   // not pkl / pkl-format
+  "pkl-format"   // not the pkl step
   "jactionlint"  // not the whole github-actions group
 })
 ```
+
+A group with one tool is named after it ([ADR 0004](docs/adr/0004-name-groups-after-their-tool.md)),
+so `ryl` and `pkl` name both a group and a step in it. `pick()` takes the group. To pick the
+step alone, use `helpers.findCatalogStep("ryl", helpers.lintSteps())`.
 
 ### Examples
 
@@ -83,12 +87,12 @@ helpers.pick(new Listing {
 | `tombi` | `tombi`, `tombi-format` |
 | `rumdl` | `rumdl`, `rumdl-format` |
 | `ruff` | `ruff`, `ruff-format` |
-| `yaml` | `ryl`, `ryl-format` |
+| `ryl` | `ryl`, `ryl-format` |
 | `mise` | `mise-fmt`, `mise-tasks`, `mise-lock`, `mise-policy` |
 | `hygiene` | `newlines`, `trailing-whitespace`, `mixed-line-ending`, `byte-order-marker`, `fix-smart-quotes`, `check-merge-conflict`, `check-case-conflict`, `check-symlinks`, `destroyed-symlinks`, `forbid-submodules`, `check-shebang-scripts-are-executable`, `check-executables-have-shebangs` |
-| `hk` | `hk-validate`, `pkl`, `pkl-format` |
+| `pkl` | `pkl`, `pkl-format` |
 
-The `yaml` steps read the consumer's `.ryl.toml`. Copy this repository's [`.ryl.toml`](.ryl.toml)
+The `ryl` steps read the consumer's `.ryl.toml`. Copy this repository's [`.ryl.toml`](.ryl.toml)
 unchanged; it is strict and explains each exception.
 
 The `tombi` steps read the consumer's `tombi.toml`. Extend this repository's
@@ -145,7 +149,6 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 | `rumdl-format` | `rumdl` |
 | `ruff` | `ruff` |
 | `ruff-format` | `ruff` |
-| `typos` | `typos` |
 | `ryl` | `aqua:owenlamont/ryl` |
 | `ryl-format` | `aqua:owenlamont/ryl` |
 | `hadolint` | `hadolint` |
@@ -212,7 +215,7 @@ than the preset's `Config` ("Expected value of type `Step|Group`, but got type
 are imported at the same version:
 
 ```pkl
-steps = (helpers.pick(new Listing { "yaml" })) {
+steps = (helpers.pick(new Listing { "ryl" })) {
   ["terraform-lint"] = helpers.builtins().tf_lint
 }
 ```

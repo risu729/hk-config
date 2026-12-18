@@ -4,34 +4,25 @@ amends "../presets.pkl"
 import "../helpers.pkl"
 
 // Upstream owns builtin coverage; test only the steps whose policy differs here: the stricter
-// jactionlint policy, the typos recheck after its diff, pkl-format without the builtin's
-// `sh -c` script, strict ryl without its diff probe, the custom mise lockfile check, the mise
-// policy script, shellcheck with its optional checks, and betterleaks 2 until hk 2.18.
+// jactionlint policy, pkl-format without the builtin's `sh -c` script, strict ryl without its
+// diff probe, the custom mise lockfile check, the mise policy script, shellcheck with its
+// optional checks, and betterleaks 2 until hk 2.18.
 local picked =
   helpers.pick(new Listing {
     "jactionlint"
-    "typos"
     "pkl-format"
-    "ryl"
     "mise-lock"
     "mise-policy"
     "shellcheck"
     "betterleaks"
   })
 
+// `pick("ryl")` picks the whole ryl group; take its lint step alone.
+local ryl = helpers.findCatalogStep("ryl", helpers.lintSteps())
+
 steps = (picked) {
   // hk scopes the steps of a config below the repository root to its directory, so the
   // sandbox files of tests that don't name `files` would be filtered out.
-  ["typos"] = (picked["typos"]) {
-    tests = new Mapping {
-      for (name, test in picked["typos"].tests) {
-        [name] = (test) {
-          // Pass the text files only, not the `typos.toml` some tests write beside them.
-          files = test.write.keys.filter((path) -> path.endsWith(".txt")).toList()
-        }
-      }
-    }
-  }
   ["pkl-format"] = (picked["pkl-format"]) {
     tests = new Mapping {
       for (name, test in picked["pkl-format"].tests) {
@@ -59,9 +50,9 @@ steps = (picked) {
       }
     }
   }
-  ["ryl"] = (picked["ryl"]) {
+  ["ryl"] = (ryl) {
     tests = new Mapping {
-      for (name, test in picked["ryl"].tests) {
+      for (name, test in ryl.tests) {
         [name] = (test) {
           files = List("test.yaml")
         }
