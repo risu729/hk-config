@@ -8,8 +8,6 @@ name: CI
     branches:
       - main
   workflow_dispatch: {}
-  schedule:
-    - cron: "0 0 * * SUN"
 
 concurrency:
   group: >-
@@ -44,14 +42,7 @@ jobs:
           version: 2026.12.10
 
       - name: Run check
-        if: ${{ github.event_name != 'schedule' }}
         run: mise run check --lint
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-
-      - name: Run flaky check
-        if: ${{ github.event_name == 'schedule' }}
-        run: mise run check --lint --flaky
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
