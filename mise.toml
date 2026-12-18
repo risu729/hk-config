@@ -48,7 +48,7 @@ description = "Run hk linters and formatters."
 
 [tasks.test]
 description = "Test the shared steps and adapters."
-run = ["hk --cd tests test", "pkl test tests/oxfmt.pkl"]
+run = ["hk --cd tests test", "pkl test tests/oxfmt.pkl tests/tombi.pkl"]
 
 [hooks]
 postinstall = """

@@ -35,6 +35,8 @@ build them from picked steps.
 When `oxfmt` is picked with formatters (`tombi`, `yaml`, `rumdl`, or their `*-format` steps), conflicting
 paths are auto-excluded from oxfmt. With `mise` or `mise-fmt`, the root mise config files that
 `Builtins.mise.glob` matches are excluded too, so `mise fmt` alone formats them.
+The same files are excluded from `tombi-format` (alone or in the `tombi` group), because
+`mise fmt` indents with two spaces and `tombi.toml` here sets tabs.
 
 If mise installs `aqua:oxc-project/oxc/oxfmt` instead of the npm package, wrap your selection
 in `helpers.withNativeOxfmt(helpers.pick(...))`. Keep selecting `"oxfmt"` as before.

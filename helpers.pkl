@@ -666,10 +666,45 @@ function pick(names: Listing<String>): Mapping<String, Config.Step | Config.Grou
             (acc) { [name] = findCatalogStep(name, catalog) },
       )
   )
-    if (nameList.contains("oxfmt"))
-      (base) { ["oxfmt"] = oxfmtStep(oxfmtExcludesForPick(names)) }
+  let (
+    withOxfmt =
+      if (nameList.contains("oxfmt"))
+        (base) { ["oxfmt"] = oxfmtStep(oxfmtExcludesForPick(names)) }
+      else
+        base
+  )
+    if (nameList.contains("mise-fmt") || nameList.contains("mise"))
+      tombiFormatLeavesMiseConfigs(withOxfmt)
     else
-      base
+      withOxfmt
+
+/// `mise fmt` writes the root mise config files with a fixed two-space indent and wraps arrays
+/// at 80 columns, and tombi-format re-indents them with the consumer's tombi `indent-style` (tabs
+/// in this repo's shared `tombi.toml`), so a wrapped array fails one of the two. `mise fmt`
+/// owns those files, as it does for oxfmt.
+local function tombiFormatWithoutMiseConfigs(step: Config.Step): Config.Step = (step) {
+  exclude = (step.exclude as List<String>) + Builtins.mise.glob
+}
+
+local function tombiFormatLeavesMiseConfigs(
+  picked: Mapping<String, Config.Step | Config.Group>,
+): Mapping<String, Config.Step | Config.Group> =
+  if (picked.containsKey("tombi-format"))
+    (picked) {
+      ["tombi-format"] = tombiFormatWithoutMiseConfigs(picked["tombi-format"] as Config.Step)
+    }
+  else if (picked.containsKey("tombi"))
+    let (group = picked["tombi"] as Config.Group)
+      (picked) {
+        ["tombi"] = (group) {
+          steps {
+            ["tombi-format"] =
+              tombiFormatWithoutMiseConfigs(group.steps["tombi-format"] as Config.Step)
+          }
+        }
+      }
+  else
+    picked
 
 /// Preserve the selected oxfmt step when it is installed as a standalone binary.
 function withNativeOxfmt(
