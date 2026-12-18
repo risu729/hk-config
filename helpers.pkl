@@ -41,6 +41,14 @@ function oxfmtExcludesForPick(names: Listing<String>): List<String> =
         else
           List()
       )
+      + (
+        // `mise fmt` formats the mise config files of the root, and wraps arrays at 80 columns
+        // where oxfmt joins them up to 100.
+        if (nameList.contains("mise-fmt") || nameList.contains("mise"))
+          Builtins.mise.glob as List<String>
+        else
+          List()
+      )
 
 /// All shared steps and groups. Keys are top-level pick() names.
 function lintSteps(): Mapping<String, Config.Step | Config.Group> =
