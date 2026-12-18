@@ -56,20 +56,22 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
   let (
     githubActions = new Config.Group {
       steps {
-        ["jactionlint"] = new Config.Step {
-          // jactionlint >= 2.0 — pedantic enables the strongest offline policy, and every
-          // reported severity fails (`--strict-exit`). The builtin runs the default profile, and
-          // its rules of level warn and info do not fail it. Its tests expect that profile, so
-          // this step copies its file selection instead of amending it.
-          glob = Builtins.jactionlint.glob
-          batch = Builtins.jactionlint.batch
-          diagnostic_format = Builtins.jactionlint.diagnostic_format
-          check = "jactionlint --profile pedantic --strict-exit --format gcc {{ files }}"
+        ["arbitre"] = new Config.Step {
+          // arbitre >= 3.0 (jactionlint before v3) — pedantic enables its strongest policy,
+          // `--online` adds the checks that ask GitHub about the actions used, and every reported
+          // severity fails (`--strict-exit`). A lookup GitHub does not answer only warns, so the
+          // step still works offline. The glob covers every composite action, as ghalint's
+          // action step did, so a published `action.yml` at the root is checked too.
+          glob = List(".github/workflows/*.y*ml", "**/action.y*ml", ".github/dependabot.y*ml")
+          batch = true
+          // `path:line:column: severity: message [rule]`
+          diagnostic_format = "gcc"
+          check = "arbitre --profile pedantic --online --strict-exit --format gcc {{ files }}"
           // `hk util sarif-diff` prints a patch only when every finding, of any level, has a
           // fix. Otherwise it fails without one, so `fix` runs and fails on what it leaves.
           check_diff =
-            "hk util sarif-diff -- jactionlint --profile pedantic --format sarif {{ files }}"
-          fix = "jactionlint --profile pedantic --strict-exit --fix {{ files }}"
+            "hk util sarif-diff -- arbitre --profile pedantic --online --format sarif {{ files }}"
+          fix = "arbitre --profile pedantic --online --strict-exit --fix {{ files }}"
           // SC2312: check-extra-masked-returns. GitHub Actions runs bash with
           // pipefail, but shellcheck cannot detect that from workflow files.
           env {
@@ -219,20 +221,6 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
           }
         }
         ["pinact"] = Builtins.pinact
-        ["ghalint"] = (Builtins.ghalint_workflow) {
-          depends = List("pinact")
-        }
-        ["ghalint-action"] = (Builtins.ghalint_action) {
-          depends = List("pinact")
-        }
-        ["zizmor"] = (Builtins.zizmor) {
-          depends = List("pinact")
-          // Enforce pedantic audits in check mode and in the fix probe.
-          // SARIF output suppresses finding exit codes; retain the lint gate.
-          check = "zizmor --no-progress --pedantic {{ files }}"
-          check_diff = "zizmor --no-progress --pedantic {{ files }}"
-          fix = "zizmor --no-progress --pedantic --fix {{ files }}"
-        }
       }
     }
   )
@@ -247,7 +235,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
         ["shellcheck"] = (Builtins.shellcheck) {
           // `--external-sources` follows sourced files; not in builtin.
           // `--enable=all` adds every optional check, such as `[[ ]]` in bash (SC2292), braces
-          // around variables (SC2250) and masked return values (SC2312). Unlike the jactionlint
+          // around variables (SC2250) and masked return values (SC2312). Unlike the arbitre
           // step, SC2312 stays on: shellcheck sees a script's own `set -o pipefail`, so it reports
           // only return values that are really masked.
           check = "shellcheck --external-sources --enable=all --format=gcc {{ files }}"
@@ -281,7 +269,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
                 files { ["test.sh"] = unbraced }
               }
             }
-            // SC2312 is excluded only for workflow `run:` steps (see jactionlint).
+            // SC2312 is excluded only for workflow `run:` steps (see arbitre).
             local const masked = "#!/bin/sh\nls \"$(pwd)\"\n"
             ["check fails on a masked return value"] = (
               Builtins.shellcheck.tests["check good file"]

@@ -9,6 +9,9 @@ name: CI
       - main
   workflow_dispatch: {}
 
+# arbitre 3.0.0 does not see the values of case() in a concurrency group:
+# https://github.com/jdx/arbitre/issues/445
+# arbitre ignore=concurrency-cancels-prs
 concurrency:
   group: >-
     ${{ github.workflow }}-${{ case(github.event_name == 'pull_request',
@@ -39,7 +42,7 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          version: 2026.12.10
+          version: 2026.12.11
 
       - name: Run check
         run: mise run check --lint

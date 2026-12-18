@@ -55,7 +55,7 @@ helpers.pick(new Listing { "hk" })  // hk-validate, pkl, pkl-format
 ```pkl
 helpers.pick(new Listing {
   "hk-validate"   // not pkl / pkl-format
-  "jactionlint"  // not the whole github-actions group
+  "arbitre"  // not the whole github-actions group
 })
 ```
 
@@ -70,7 +70,7 @@ helpers.pick(new Listing {
 
 | Key | Steps |
 | --- | --- |
-| `github-actions` | `jactionlint`, `pinact`, `ghalint`, `ghalint-action`, `zizmor` |
+| `github-actions` | `arbitre`, `pinact` |
 | `shell` | `shfmt`, `shellcheck` |
 | `rust` | `clippy`, `rustfmt`, `cargo-deny` |
 | `tombi` | `tombi`, `tombi-format` |
@@ -101,11 +101,8 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 
 | Step | mise tools |
 | --- | --- |
-| `jactionlint` | `jactionlint`, `shellcheck` |
+| `arbitre` | `arbitre`, `shellcheck` |
 | `pinact` | `pinact` |
-| `ghalint` | `ghalint` |
-| `ghalint-action` | `ghalint` |
-| `zizmor` | `zizmor` |
 | `shfmt` | `shfmt` |
 | `shellcheck` | `shellcheck` |
 | `clippy` | `cargo` |
@@ -167,19 +164,23 @@ steps = (helpers.pick(new Listing { "mise" })) {
 ```
 
 `shellcheck` runs every optional check (`--enable=all`), including SC2312, which reports a
-command substitution whose failure is masked, such as `echo "$(cmd)"`. Only the `jactionlint`
+command substitution whose failure is masked, such as `echo "$(cmd)"`. Only the `arbitre`
 step excludes SC2312, in workflow `run:` steps: GitHub Actions runs them with `pipefail`, which
 shellcheck cannot see there.
 
 ### GitHub Actions linting
 
-The `jactionlint` step runs the `pedantic` profile to check workflows, composite actions
-under `.github/actions/`, and Dependabot configuration: syntax, expressions, security, and
-policy, including current GitHub runner labels. Every reported severity fails the check
-(`--strict-exit`). `hk fix` and pre-commit apply jactionlint's safe fixes and fail on the
-findings that remain. The step preserves the strict shellcheck options. The `github-actions`
-group also runs `zizmor --pedantic` for security audits, with `pinact` before the ghalint and
-zizmor steps.
+The `arbitre` step (jactionlint before v3) runs the `pedantic` profile with the online checks to
+check workflows, every composite action (`**/action.y*ml`), and Dependabot configuration: syntax,
+expressions, security, and policy, including current GitHub runner labels. Every reported severity
+fails the check (`--strict-exit`). arbitre also covers the audits of zizmor and most policies of
+ghalint, so the group runs no separate step for them ([ADR
+0004](docs/adr/0004-lint-github-actions-with-arbitre.md) lists what it gives up). `--online` asks
+GitHub about the actions used (impostor commits, advisories, version comments); it reads
+`GITHUB_TOKEN` or `GH_TOKEN`, or `gh auth token`, and only warns when a lookup gets no answer, so
+pass `GITHUB_TOKEN: ${{ github.token }}` to the CI step that runs hk. `hk fix` and pre-commit apply
+arbitre's safe fixes and fail on the findings that remain. The step preserves the strict shellcheck
+options. The `github-actions` group also runs `pinact`.
 
 ### Repo-specific overrides
 
