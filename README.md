@@ -74,7 +74,7 @@ helpers.pick(new Listing {
 | `rumdl` | `rumdl`, `rumdl-format` |
 | `ruff` | `ruff`, `ruff-format` |
 | `yaml` | `ryl`, `ryl-format` |
-| `mise` | `mise-fmt`, `mise-tasks`, `mise-lock` |
+| `mise` | `mise-fmt`, `mise-tasks`, `mise-lock`, `mise-policy` |
 | `hygiene` | `newlines`, `trailing-whitespace`, `mixed-line-ending`, `byte-order-marker`, `fix-smart-quotes`, `check-merge-conflict`, `check-case-conflict`, `check-symlinks`, `destroyed-symlinks`, `forbid-submodules`, `check-shebang-scripts-are-executable`, `check-executables-have-shebangs` |
 | `hk` | `hk-validate`, `pkl`, `pkl-format` |
 
@@ -111,6 +111,7 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 | `mise-fmt` | `mise` |
 | `mise-tasks` | `mise` |
 | `mise-lock` | `mise` ≥ 2026.11.12 |
+| `mise-policy` | `mise` |
 | `hk-validate` | `hk` |
 | `pkl` | `pkl` |
 | `pkl-format` | `pkl` |
@@ -147,6 +148,21 @@ Step options, override reasons, and CLI flags live in [`helpers.pkl`](helpers.pk
 `mise-lock` runs `mise lock --check`, which fails when `mise install --locked` would reject a
 lockfile or dependency sidecar of the project. hk cannot require a mise version, so set
 `min_version = "2026.11.12"` or later in `mise.toml`; older mise rejects the `--check` flag.
+
+`mise-policy` checks the mise configs against the shared policy in
+[ADR 0003](docs/adr/0003-mise-policy.md): no `[task_config] includes`, and a root `mise.toml`
+with `lockfile = true` and the shared `lockfile_platforms`. It does not run on Windows. A
+repository with its own platform list keeps it in `mise.toml` and skips that rule:
+
+```pkl
+steps = (helpers.pick(new Listing { "mise" })) {
+  ["mise"] {
+    steps {
+      ["mise-policy"] { env { ["HK_CONFIG_MISE_POLICY_SKIP"] = "lockfile_platforms" } }
+    }
+  }
+}
+```
 
 `shellcheck` runs every optional check (`--enable=all`), including SC2312, which reports a
 command substitution whose failure is masked, such as `echo "$(cmd)"`. Only the `jactionlint`

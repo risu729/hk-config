@@ -11,6 +11,7 @@ local picked =
     "github-actions"
     "lychee"
     "yaml"
+    "shell"
   })
 
 steps = (picked) {

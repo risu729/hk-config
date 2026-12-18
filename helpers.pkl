@@ -326,6 +326,103 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
           glob = List("tasks.toml", "tasks/**", "mise.toml", "mise/**")
           check = "mise task validate"
         }
+        ["mise-policy"] = new Config.Step {
+          // Repository policy for mise configs: no `[task_config] includes`, and the root
+          // mise.toml sets `lockfile = true` and the shared `lockfile_platforms`. Rules and
+          // reasons: docs/adr/0003-mise-policy.md. No hk builtin or `hk util` command reads
+          // TOML keys, so the check is a POSIX sh script that reads them with
+          // `mise config get`. The script is read relative to this module, so it is pinned to
+          // the same hk-config release. hk renders env values with tera; `raw` keeps `${#x}`
+          // and the like literal.
+          glob = Builtins.mise.glob.map((it) -> "**/" + it)
+          env {
+            ["HK_CONFIG_MISE_POLICY_SCRIPT"] =
+              "{% raw %}" + read("checks/mise-policy.sh").text + "{% endraw %}"
+          }
+          // Not supported on Windows: an empty command skips the step there.
+          check = new Config.Script {
+            windows = ""
+            other = #"sh -o errexit -c "$HK_CONFIG_MISE_POLICY_SCRIPT" mise-policy {{ files }}"#
+          }
+          tests {
+            local const platforms =
+              #"["linux-x64", "linux-x64-musl", "linux-arm64", "linux-arm64-musl", "macos-arm64"]"#
+            ["check passes the shared platforms with windows-x64"] = new Config.StepTest {
+              tmpdir = true
+              before = "git init"
+              files = List("mise.toml")
+              write {
+                ["mise.toml"] =
+                  """
+                  [settings]
+                  lockfile = true
+                  lockfile_platforms = [
+                    "macos-arm64", # order does not matter
+                    "linux-x64",
+                    "linux-x64-musl",
+                    "linux-arm64",
+                    "linux-arm64-musl",
+                    "windows-x64",
+                  ]
+
+                  [settings.python]
+                  compile = false
+
+                  """
+              }
+              expect { code = 0 }
+            }
+            ["check fails on includes, a string lockfile and other platforms"] = new Config.StepTest {
+              tmpdir = true
+              before = "git init"
+              files = List("mise.toml")
+              write {
+                ["mise.toml"] =
+                  """
+                  [settings]
+                  lockfile = "true"
+                  lockfile_platforms = ["linux-x64", "macos-arm64"]
+
+                  [task_config]
+                  includes = []
+
+                  """
+              }
+              expect {
+                code = 1
+                stderr =
+                  "mise.toml: remove [task_config] includes (even an empty list); put TOML tasks in mise.toml [tasks] and file tasks in mise-tasks/\nmise.toml: set [settings] lockfile = true (a boolean)\nmise.toml: set lockfile_platforms to [linux-arm64 linux-arm64-musl linux-x64 linux-x64-musl macos-arm64], adding windows-x64 only if the repository needs Windows (got: [linux-x64 macos-arm64])"
+              }
+            }
+            ["check fails on lockfile settings outside the root mise.toml"] = new Config.StepTest {
+              tmpdir = true
+              before = "git init"
+              files = List("mise.toml", "mise.linux.toml", ".config/mise/conf.d/extra.toml")
+              write {
+                ["mise.toml"] = "[settings]\nlockfile = true\nlockfile_platforms = \(platforms)\n"
+                ["mise.linux.toml"] = "[settings]\nlockfile = false\n"
+                [".config/mise/conf.d/extra.toml"] =
+                  "[settings]\nlockfile = true\nlockfile_platforms = [\"linux-x64\"]\n"
+              }
+              expect {
+                code = 1
+                stderr =
+                  "mise.linux.toml: remove lockfile; the root mise.toml sets lockfile = true\n.config/mise/conf.d/extra.toml: remove lockfile_platforms; set it in the root mise.toml only"
+              }
+            }
+            ["check skips only the named rule"] = new Config.StepTest {
+              tmpdir = true
+              before = "git init"
+              files = List("mise.toml")
+              env { ["HK_CONFIG_MISE_POLICY_SKIP"] = "lockfile_platforms" }
+              write {
+                ["mise.toml"] =
+                  "[settings]\nlockfile = true\nlockfile_platforms = [\"linux-x64\"]\n"
+              }
+              expect { code = 0 }
+            }
+          }
+        }
         ["mise-lock"] = new Config.Step {
           // mise ≥ 2026.11.12 — `mise lock --check` (2026.11.10) fails, offline, when
           // `mise install --locked` would reject a lockfile or a dependency sidecar. Before
