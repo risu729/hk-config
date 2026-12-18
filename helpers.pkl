@@ -323,7 +323,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
         ["mise-fmt"] = Builtins.mise
         ["mise-tasks"] = new Config.Step {
           // `mise task validate` validates the full task graph; no `{{ files }}`
-          glob = List("tasks.toml", "tasks/**", "mise.toml", "mise/**")
+          glob = List("mise.toml", "mise-tasks/**", "mise/**")
           check = "mise task validate"
         }
         ["mise-lock"] = new Config.Step {
@@ -340,8 +340,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
                 "**/.mise/locks/**",
                 // The dependency sidecars of `.config/mise.toml` and `.config/mise/config.toml`
                 "**/.config/mise/locks/**",
-                "tasks.toml",
-                "tasks/**",
+                "mise-tasks/**",
               )
           check = "mise lock --check"
           tests {
