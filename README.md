@@ -57,7 +57,7 @@ The same adapter is available from `oxfmt.pkl` for consumers that pin an older p
 helpers.pick(new Listing { "hk" })  // hk-validate, pkl, pkl-format
 ```
 
-#### Pick specific steps only
+### Pick specific steps only
 
 ```pkl
 helpers.pick(new Listing {
