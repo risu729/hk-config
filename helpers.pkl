@@ -42,8 +42,9 @@ function oxfmtExcludesForPick(names: Listing<String>): List<String> =
           List()
       )
       + (
-        // `mise fmt` formats the mise config files of the root, and wraps arrays at 80 columns
-        // where oxfmt joins them up to 100.
+        // `mise fmt` formats the root mise config files and wraps arrays at 80 columns, where
+        // oxfmt joins them up to 100. `Builtins.mise.glob` also matches `mise.<env>.toml` files
+        // that `mise fmt` formats only under their `MISE_ENV`.
         if (nameList.contains("mise-fmt") || nameList.contains("mise"))
           Builtins.mise.glob as List<String>
         else
