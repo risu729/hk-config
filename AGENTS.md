@@ -301,6 +301,7 @@ avoid two formatters rewriting the same file in one hook.
 | `tombi-format` | `**/*.toml` |
 | `ryl-format` | `**/*.yml`, `**/*.yaml` |
 | `rumdl-format` | `**/*.md`, `**/*.markdown` |
+| `mise-fmt` | files matching `Builtins.mise.glob` (root mise config files only) |
 
 ### Profiles
 

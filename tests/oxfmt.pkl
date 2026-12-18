@@ -7,6 +7,9 @@ local picked = helpers.pick(new Listing { "oxfmt"; "tombi-format"; "yaml"; "rumd
 local stock = picked["oxfmt"]
 local nativePicked = helpers.withNativeOxfmt(picked)
 local native = nativePicked["oxfmt"]
+local misePicked = helpers.pick(new Listing { "oxfmt"; "mise" })
+local miseFmtPicked = helpers.pick(new Listing { "oxfmt"; "mise-fmt" })
+local miseTasksPicked = helpers.pick(new Listing { "oxfmt"; "mise-tasks"; "mise-lock" })
 
 facts {
   ["the default step still supports stdin diff"] {
@@ -28,6 +31,16 @@ facts {
     native.check_list_files == "oxfmt --list-different --no-error-on-unmatched-pattern {{ files }}"
     native.tests.toMap() == stock.tests.toMap().filter((_, test) -> test.run != "diff")
     native.tests.toMap().length == 4
+  }
+  ["mise-fmt owns the root mise config files"] {
+    misePicked["oxfmt"].exclude == helpers.builtins().mise.glob
+    miseFmtPicked["oxfmt"].exclude == helpers.builtins().mise.glob
+    misePicked["oxfmt"].exclude.contains("mise.toml")
+    // Root only: `mise fmt` does not format subproject configs, so oxfmt keeps them.
+    !misePicked["oxfmt"].exclude.any((pattern) -> pattern.startsWith("**/"))
+  }
+  ["mise steps other than mise-fmt leave oxfmt alone"] {
+    miseTasksPicked["oxfmt"].exclude.isEmpty
   }
   ["the standalone adapter also works without the helpers wrapper"] {
     oxfmt.withNativeOxfmt(picked) == nativePicked
