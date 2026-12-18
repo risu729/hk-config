@@ -387,7 +387,9 @@ Tasks live in [`mise.toml`](mise.toml) under `[tasks]`. Put a file task in
 `[task_config] includes` (risu, 2026-12-18).
 
 `mise run test` runs `hk --cd tests test` against
-[`tests/hk.pkl`](tests/hk.pkl). The root [`hk.pkl`](hk.pkl) amends the
+[`tests/hk.pkl`](tests/hk.pkl). hk's config cache does not notice edits to files that
+`helpers.pkl` loads with `read()`, such as [`checks/`](checks); set `HK_CACHE=0` after
+editing them. The root [`hk.pkl`](hk.pkl) amends the
 in-repository `presets.pkl`, so catalog changes are checked here before
 consumers pin a release.
 
