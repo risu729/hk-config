@@ -70,7 +70,7 @@ helpers.pick(new Listing {
 
 | Key | Steps |
 | --- | --- |
-| `github-actions` | `arbitre`, `pinact` |
+| `github-actions` | `arbitre`, `gh-actions-lock` |
 | `shell` | `shfmt`, `shellcheck` |
 | `rust` | `clippy`, `rustfmt`, `cargo-deny` |
 | `tombi` | `tombi`, `tombi-format` |
@@ -102,7 +102,7 @@ All pickable step keys and the **mise tools** to install for each (`hk install -
 | Step | mise tools |
 | --- | --- |
 | `arbitre` | `arbitre`, `shellcheck` |
-| `pinact` | `pinact` |
+| `gh-actions-lock` | `gh-actions-lock` |
 | `shfmt` | `shfmt` |
 | `shellcheck` | `shellcheck` |
 | `clippy` | `cargo` |
@@ -180,7 +180,19 @@ GitHub about the actions used (impostor commits, advisories, version comments); 
 `GITHUB_TOKEN` or `GH_TOKEN`, or `gh auth token`, and only warns when a lookup gets no answer, so
 pass `GITHUB_TOKEN: ${{ github.token }}` to the CI step that runs hk. `hk fix` and pre-commit apply
 arbitre's safe fixes and fail on the findings that remain. The step preserves the strict shellcheck
-options. The `github-actions` group also runs `pinact`.
+options.
+
+The `gh-actions-lock` step keeps GitHub's workflow lockfile, `.github/workflows/actions.lock`, in
+step with the workflows ([ADR 0005](docs/adr/0005-lock-github-actions-with-the-workflow-lockfile.md)).
+Workflows and same-repository actions reference exact release tags, such as
+`actions/checkout@v7.0.1`, never commit SHAs, and the lockfile records the commit of each tag,
+including the actions that composite actions use. `check` runs `gh-actions-lock --verify-local`,
+which is offline and fails when a `uses:` has no entry in the lockfile. `hk fix` and pre-commit
+resolve the missing entries through the GitHub API (with `GITHUB_TOKEN` or `GH_TOKEN`) and write
+the lockfile. The step runs when a workflow, the lockfile or any `action.yml` changes. Reference
+a same-repository action as `$/path`, not `./path`: gh-actions-lock follows `$/` and records the
+actions it uses, but never follows `./`. Renovate regenerates the lockfile when it updates an
+action, for the workflows the lockfile already lists.
 
 ### Repo-specific overrides
 

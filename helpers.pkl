@@ -220,7 +220,14 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
             }
           }
         }
-        ["pinact"] = Builtins.pinact
+        // Offline check that every `uses:` has an entry in `.github/workflows/actions.lock`; the
+        // fix resolves the missing ones through the GitHub API and writes the lockfile (ADR 0005).
+        ["gh-actions-lock"] = (Builtins.gh_actions_lock) {
+          // The builtin watches only `.github/actions/`; a `$/` action can live anywhere, such
+          // as a published root `action.yml`. Same files as the arbitre step.
+          glob =
+            List(".github/workflows/*.y*ml", ".github/workflows/actions.lock", "**/action.y*ml")
+        }
       }
     }
   )

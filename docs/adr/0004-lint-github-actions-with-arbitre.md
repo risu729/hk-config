@@ -26,8 +26,9 @@ excessive permissions, `secrets: inherit`, pinned actions and images, GitHub App
 
 ## Decision
 
-- The `github-actions` group is `arbitre` + `pinact`. `zizmor`, `ghalint` and `ghalint-action`
-  are removed. pinact stays until the GitHub Actions lock file is decided.
+- The `github-actions` group is `arbitre` + `gh-actions-lock`. `zizmor`, `ghalint` and
+  `ghalint-action` are removed; [ADR 0005](0005-lock-github-actions-with-the-workflow-lockfile.md)
+  replaces `pinact` with `gh-actions-lock`.
 - The `arbitre` step runs `--profile pedantic --online --strict-exit`. The online checks ask
   GitHub about the actions used (impostor commits, advisories, version comments). A lookup that
   GitHub does not answer only warns, so the step still runs offline; CI passes
