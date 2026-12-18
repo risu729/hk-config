@@ -783,20 +783,21 @@ local function tombiFormatWithoutMiseConfigs(step: Config.Step): Config.Step = (
   exclude = (step.exclude as List<String>) + Builtins.mise.glob
 }
 
+/// No `as Config.Step` / `as Config.Group` casts here: hk's evaluator rejects them in this
+/// function with "Expected `Config` to be a type" (tests/pick-all covers it).
 local function tombiFormatLeavesMiseConfigs(
   picked: Mapping<String, Config.Step | Config.Group>,
 ): Mapping<String, Config.Step | Config.Group> =
   if (picked.containsKey("tombi-format"))
     (picked) {
-      ["tombi-format"] = tombiFormatWithoutMiseConfigs(picked["tombi-format"] as Config.Step)
+      ["tombi-format"] = tombiFormatWithoutMiseConfigs(picked["tombi-format"])
     }
   else if (picked.containsKey("tombi"))
-    let (group = picked["tombi"] as Config.Group)
+    let (group = picked["tombi"])
       (picked) {
         ["tombi"] = (group) {
           steps {
-            ["tombi-format"] =
-              tombiFormatWithoutMiseConfigs(group.steps["tombi-format"] as Config.Step)
+            ["tombi-format"] = tombiFormatWithoutMiseConfigs(group.steps["tombi-format"])
           }
         }
       }
