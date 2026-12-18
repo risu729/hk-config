@@ -1,0 +1,7 @@
+/// Like tests/pick-all, with single steps instead of their groups: `pick()` amends a picked
+/// `tombi-format` step differently from a picked `tombi` group.
+amends "../../presets.pkl"
+
+import "../../helpers.pkl"
+
+steps = helpers.pick(new Listing { "mise-fmt"; "tombi-format"; "oxfmt" })

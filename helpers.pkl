@@ -783,8 +783,9 @@ local function tombiFormatWithoutMiseConfigs(step: Config.Step): Config.Step = (
   exclude = (step.exclude as List<String>) + Builtins.mise.glob
 }
 
-/// No `as Config.Step` / `as Config.Group` casts here: hk's evaluator rejects them in this
-/// function with "Expected `Config` to be a type" (tests/pick-all covers it).
+/// No `as Config.Step` / `as Config.Group` casts inside the amend bodies below: hk's evaluator
+/// fails on a cast to an imported type there with "Expected `Config` to be a type" (covered by
+/// tests/pick-all and tests/pick-steps).
 local function tombiFormatLeavesMiseConfigs(
   picked: Mapping<String, Config.Step | Config.Group>,
 ): Mapping<String, Config.Step | Config.Group> =
