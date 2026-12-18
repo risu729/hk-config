@@ -376,6 +376,10 @@ runs `hk install --mise`, which installs the git hooks.
 | Also run the `flaky` profile (lychee) | `mise run check --flaky` |
 | Tests only | `mise run test` |
 
+Tasks live in [`mise.toml`](mise.toml) under `[tasks]`. Put a file task in
+`mise-tasks/`, which mise loads by default, instead of adding a `tasks.toml` or
+`[task_config] includes` (risu, 2026-12-18).
+
 `mise run test` runs `hk --cd tests test` against
 [`tests/hk.pkl`](tests/hk.pkl). hk's config cache does not notice edits to files that
 `helpers.pkl` loads with `read()`, such as [`checks/`](checks); set `HK_CACHE=0` after
