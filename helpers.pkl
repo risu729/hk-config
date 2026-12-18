@@ -681,7 +681,7 @@ function pick(names: Listing<String>): Mapping<String, Config.Step | Config.Grou
 /// `mise fmt` writes the root mise config files with a fixed two-space indent and wraps arrays
 /// at 80 columns, and tombi-format re-indents them with the consumer's tombi `indent-style` (tabs
 /// in this repo's shared `tombi.toml`), so a wrapped array fails one of the two. `mise fmt`
-/// owns those files, as it does for oxfmt.
+/// owns those files, as it does for oxfmt; it formats `mise.<env>.toml` only under its `MISE_ENV`.
 local function tombiFormatWithoutMiseConfigs(step: Config.Step): Config.Step = (step) {
   exclude = (step.exclude as List<String>) + Builtins.mise.glob
 }
