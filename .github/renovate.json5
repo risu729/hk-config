@@ -10,10 +10,7 @@
 		{
 			customType: "regex",
 			description: "Updates jdx/hk package imports in hk-config preset files",
-			managerFilePatterns: [
-				"/(^|/)presets\\.pkl$/",
-				"/(^|/)helpers\\.pkl$/",
-			],
+			managerFilePatterns: ["/(^|/)presets\\.pkl$/", "/(^|/)helpers\\.pkl$/"],
 			datasourceTemplate: "github-releases",
 			depNameTemplate: "hk",
 			packageNameTemplate: "jdx/hk",
@@ -31,8 +28,8 @@
 			depNameTemplate: "hk",
 			packageNameTemplate: "jdx/hk",
 			extractVersionTemplate: "^v(?<version>.+)$",
-			matchStrings: ["min_hk_version = \"(?<currentValue>[^\"]+)\""],
-			autoReplaceStringTemplate: "min_hk_version = \"{{{newValue}}}\"",
+			matchStrings: ['min_hk_version = "(?<currentValue>[^"]+)"'],
+			autoReplaceStringTemplate: 'min_hk_version = "{{{newValue}}}"',
 		},
 		{
 			customType: "regex",
