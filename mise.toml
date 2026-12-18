@@ -20,7 +20,10 @@ node = "26.15.1"
 "npm:semantic-release" = "26.0.2"
 
 [settings]
+# Create mise.lock for new configs as well (unset only maintains existing ones).
+# Lock Linux x64 for CI and macOS arm64 for local development only.
 lockfile = true
+lockfile_platforms = ["linux-x64", "macos-arm64"]
 
 [task_config]
 includes = ["tasks.toml"]
