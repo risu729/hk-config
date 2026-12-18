@@ -25,6 +25,13 @@ steps = helpers.pick(new Listing {
 
 Unknown step names fail at eval time.
 
+Pick every catalog group and step that has files to check in the repository, even if it is
+only one file: a repository with a single `README.md` picks `rumdl`, and its `hk.pkl` alone
+is enough for `hk`. Steps that read any text file (`hygiene`, `betterleaks`) apply
+to every repository. Pick a group by its key rather than listing all of its steps. Leave out
+an applicable step only when it cannot run in the repository, and say why in a comment in
+`hk.pkl` (risu, 2026-12-18).
+
 `presets.pkl` sets `min_hk_version` and `recheck_after_fix` only. Assign `steps = helpers.pick(...)` to use hk's
 implicit `check`, `fix`, and `pre-commit` hooks. `check` checks files; `fix` fixes without
 staging; `pre-commit` fixes and stages selected files while stashing unstaged changes.
@@ -44,13 +51,13 @@ in `helpers.withNativeOxfmt(helpers.pick(...))`. Keep selecting `"oxfmt"` as bef
 The standalone binary checks and fixes files directly; it does not support the stdin diff probe.
 The same adapter is available from `oxfmt.pkl` for consumers that pin an older preset.
 
-#### Pick a whole group
+### Pick a whole group
 
 ```pkl
 helpers.pick(new Listing { "hk" })  // hk-validate, pkl, pkl-format
 ```
 
-#### Pick specific steps only
+### Pick specific steps only
 
 ```pkl
 helpers.pick(new Listing {
