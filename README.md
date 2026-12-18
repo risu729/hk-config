@@ -202,8 +202,8 @@ The `lychee` step sets `profiles = List("flaky")`, so it is skipped unless you p
 `--profile flaky` (or `mise run check --flaky` / `--lint --flaky`).
 
 ```toml
-# tasks.toml
-[check]
+# mise.toml
+[tasks.check]
 usage = '''
 flag "--lint" help="Run hk check instead of fix"
 flag "--flaky" help="Also enable hk flaky profile (lychee)"
