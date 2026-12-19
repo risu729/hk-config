@@ -34,23 +34,47 @@ container images.
 
 - The `github-actions` group is `arbitre` + `gh-actions-lock` (risu,
   2026-12-18). `pinact` is removed from the catalog.
+
 - `uses:` carries an exact release tag (`actions/checkout@v7.0.1`), and commit
   SHAs live only in `actions.lock`. This also applies to same-repository
   composite actions such as a `.github/actions/setup/action.yml`: the lockfile
   records their actions under every workflow that runs them.
+
 - Same-repository actions are referenced as `$/path`, so the lockfile records
   the actions they use.
+
 - A published action of risu's own, such as wrangler-deploy-action's
   `action.yml`, would also use tags (it has no `uses:` today): its callers are
   risu's repositories, whose lockfiles record its actions transitively.
   gh-actions-lock advises SHAs in a shared action because callers may have no
   lockfile; revisit this if such an action gets callers outside risu's locked
   repositories.
+
 - renovate-config no longer pins action digests.
+
 - The `gh-actions-lock` step uses hk's builtin: `check` is the offline
   `gh-actions-lock --verify-local`, and `fix` resolves missing entries through
   the GitHub API. Its glob is widened to every `**/action.y*ml`, because a `$/`
   action can live outside `.github/actions/`.
+
+- CodeQL's `actions/unpinned-tag` query credits the lockfile only for a `uses:`
+  in a workflow file that the lockfile lists
+  ([Lock.qll](https://github.com/github/codeql/blob/main/actions/ql/lib/codeql/actions/Lock.qll)),
+  so it reports every tag in an `action.yml`. A repository with a
+  same-repository composite action excludes that query in the CodeQL workflow's
+  `init` step instead of going back to SHA pins (risu, 2026-12-19):
+
+  ```yaml
+  config: |-
+    query-filters:
+      - exclude:
+          id: actions/unpinned-tag
+  ```
+
+  arbitre's `unpinned-uses` and the `gh-actions-lock` step still check the
+  pins there. CodeQL runs as a workflow (advanced setup), not as default setup,
+  in every public repository (risu, 2026-12-19), so the exclusion lives in the
+  repository.
 
 ## Consequences
 
