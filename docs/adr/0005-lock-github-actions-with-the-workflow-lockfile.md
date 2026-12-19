@@ -87,10 +87,10 @@ container images.
   access before commit; the check fails until the lockfile has the entry.
 - The offline check does not prove provenance: it does not see a tag that moved
   upstream. The runner runs the locked commit, and arbitre's online
-  `actions-lock-drift` rule compares the pins with GitHub. A workflow the
-  lockfile does not list is not held to it; GitHub's "Require lockfile" policy
-  is a separate opt-in setting; without it, the `gh-actions-lock` and arbitre
-  steps are what keep every workflow listed.
+  `actions-lock-drift` rule (in CI) compares the pins with GitHub. A workflow
+  the lockfile does not list is not held to it; GitHub's "Require lockfile"
+  policy is a separate opt-in setting; without it, the `gh-actions-lock` and
+  arbitre steps are what keep every workflow listed.
 - The lockfile format and Renovate's support are still marked experimental
   upstream. A format change shows up as arbitre and gh-actions-lock findings,
   not as silently unpinned actions.

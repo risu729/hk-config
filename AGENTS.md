@@ -348,15 +348,17 @@ lint still checks them.
 ### Profiles
 
 Use hk **profiles** for steps that are slow, network-dependent, or prone to
-flaky failures — keep them off the default pre-commit / CI path and opt in
+flaky failures — keep them off the default pre-commit path and opt in
 explicitly (`--profile <name>` or a task flag). Do not use profiles to skip
 required lint on every commit.
 
-Steps that call the GitHub API run only under the `ci` profile, which CI enables
-with `HK_PROFILE=ci` (risu, 2026-12-19): `arbitre-online` replaces `arbitre`
-there ([ADR 0004](docs/adr/0004-lint-github-actions-with-arbitre.md)). A step
-that needs a token or the GitHub API goes in that profile; keep an offline
-variant on the default path when there is one. `lychee` (`flaky`) was dropped
+Checks that call the GitHub API run only under the `ci` profile, which CI
+enables with `HK_PROFILE=ci` (risu, 2026-12-19): `arbitre-online` replaces
+`arbitre` there ([ADR 0004](docs/adr/0004-lint-github-actions-with-arbitre.md)).
+A check that needs a token or the GitHub API goes in that profile; keep an
+offline variant on the default path when there is one. The `gh-actions-lock`
+fix is the exception: it calls the API only to resolve a missing pin, which has
+no offline way. `lychee` (`flaky`) was dropped
 with its link checks (risu, 2026-12-18).
 
 ### Shell file matching

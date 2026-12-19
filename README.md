@@ -209,8 +209,8 @@ ghalint, so the group runs no separate step for them
 ([ADR 0004](docs/adr/0004-lint-github-actions-with-arbitre.md) lists what it
 gives up).
 
-The checks that call the GitHub API run only in CI, under the hk profile `ci`.
-There `arbitre-online` replaces `arbitre` and adds `--online`, which asks GitHub
+arbitre's online checks run only in CI, under the hk profile `ci`. There
+`arbitre-online` replaces `arbitre` and adds `--online`, which asks GitHub
 about the actions used (impostor commits, advisories, version comments). It
 reads `GITHUB_TOKEN` or `GH_TOKEN`, or `gh auth token`, and only warns when a
 lookup gets no answer. Pass both to the CI step that runs hk:
@@ -221,7 +221,8 @@ env:
   GITHUB_TOKEN: ${{ github.token }}
 ```
 
-Picking the `arbitre` step key also picks `arbitre-online`. `hk fix` and
+Picking the `arbitre` step key also picks `arbitre-online`; picking
+`arbitre-online` alone runs nothing outside CI. `hk fix` and
 pre-commit apply arbitre's safe fixes and fail on the findings that remain. The
 step preserves the strict shellcheck options.
 

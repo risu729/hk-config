@@ -222,16 +222,15 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       steps {
         // Offline everywhere but the `ci` profile, which runs `arbitre-online` instead.
         ["arbitre"] = (arbitre) { profiles = List("!ci") }
-        // The `ci` profile (`HK_PROFILE=ci`) adds `--online`: the checks that ask the GitHub API
-        // about the actions used (impostor commits, advisories, version comments). Hooks and
+        // The `ci` profile (`HK_PROFILE=ci`) adds arbitre's online checks, which ask the GitHub
+        // API about the actions used (impostor commits, advisories, version comments). Hooks and
         // local runs skip them (ADR 0004). A lookup GitHub does not answer only warns.
+        // `ARBITRE_ONLINE=1` is the same as `--online`, so the commands stay shared.
         ["arbitre-online"] = (arbitre) {
           profiles = List("ci")
-          check = "arbitre --profile pedantic --online --strict-exit --format gcc {{ files }}"
-          check_diff =
-            "hk util sarif-diff -- arbitre --profile pedantic --online --format sarif {{ files }}"
-          fix = "arbitre --profile pedantic --online --strict-exit --fix {{ files }}"
-          // The `arbitre` step's tests cover the shared options.
+          env { ["ARBITRE_ONLINE"] = "1" }
+          // The `arbitre` step's tests cover the shared options; `hk test` ignores profiles, so
+          // inherited tests would run again online.
           tests = new Mapping {}
         }
         // Offline check that every `uses:` has an entry in `.github/workflows/actions.lock`; the
