@@ -222,7 +222,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       steps {
         // Offline everywhere but the `ci` profile, which runs `arbitre-online` instead.
         ["arbitre"] = (arbitre) { profiles = List("!ci") }
-        // The `ci` profile (`HK_PROFILE=ci`) adds arbitre's online checks, which ask the GitHub
+        // The `ci` profile (`hk check --profile ci`) adds arbitre's online checks, which ask the GitHub
         // API about the actions used (impostor commits, advisories, version comments). Hooks and
         // local runs skip them (ADR 0004). A lookup GitHub does not answer only warns.
         // `ARBITRE_ONLINE=1` is the same as `--online`, so the commands stay shared.

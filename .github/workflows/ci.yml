@@ -44,7 +44,6 @@ jobs:
       - name: Run check
         run: mise run check --lint
         env:
-          HK_PROFILE: ci
           GITHUB_TOKEN: ${{ github.token }}
 
   ci-check:
