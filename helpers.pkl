@@ -54,171 +54,184 @@ function oxfmtExcludesForPick(names: Listing<String>): List<String> =
 /// All shared steps and groups. Keys are top-level pick() names.
 function lintSteps(): Mapping<String, Config.Step | Config.Group> =
   let (
-    githubActions = new Config.Group {
-      steps {
-        ["arbitre"] = new Config.Step {
-          // arbitre >= 3.0 (jactionlint before v3) — pedantic enables its strongest policy,
-          // `--online` adds the checks that ask GitHub about the actions used, and every reported
-          // severity fails (`--strict-exit`). A lookup GitHub does not answer only warns, so the
-          // step still works offline. The glob covers every composite action, as ghalint's
-          // action step did, so a published `action.yml` at the root is checked too.
-          glob = List(".github/workflows/*.y*ml", "**/action.y*ml", ".github/dependabot.y*ml")
-          batch = true
-          // `path:line:column: severity: message [rule]`
-          diagnostic_format = "gcc"
-          check = "arbitre --profile pedantic --online --strict-exit --format gcc {{ files }}"
-          // `hk util sarif-diff` prints a patch only when every finding, of any level, has a
-          // fix. Otherwise it fails without one, so `fix` runs and fails on what it leaves.
-          check_diff =
-            "hk util sarif-diff -- arbitre --profile pedantic --online --format sarif {{ files }}"
-          fix = "arbitre --profile pedantic --online --strict-exit --fix {{ files }}"
-          // SC2312: check-extra-masked-returns. GitHub Actions runs bash with
-          // pipefail, but shellcheck cannot detect that from workflow files.
-          env {
-            ["SHELLCHECK_OPTS"] = "--enable=all --exclude=SC2312"
-          }
-          tests {
-            local const workflow = ".github/workflows/test.yml"
-            local const valid =
-              """
+    arbitre = new Config.Step {
+      // arbitre >= 3.0 (jactionlint before v3) — pedantic enables its strongest policy, and
+      // every reported severity fails (`--strict-exit`). The glob covers every composite
+      // action, as ghalint's action step did, so a published `action.yml` at the root is
+      // checked too.
+      glob = List(".github/workflows/*.y*ml", "**/action.y*ml", ".github/dependabot.y*ml")
+      batch = true
+      // `path:line:column: severity: message [rule]`
+      diagnostic_format = "gcc"
+      check = "arbitre --profile pedantic --strict-exit --format gcc {{ files }}"
+      // `hk util sarif-diff` prints a patch only when every finding, of any level, has a
+      // fix. Otherwise it fails without one, so `fix` runs and fails on what it leaves.
+      check_diff = "hk util sarif-diff -- arbitre --profile pedantic --format sarif {{ files }}"
+      fix = "arbitre --profile pedantic --strict-exit --fix {{ files }}"
+      // SC2312: check-extra-masked-returns. GitHub Actions runs bash with
+      // pipefail, but shellcheck cannot detect that from workflow files.
+      env {
+        ["SHELLCHECK_OPTS"] = "--enable=all --exclude=SC2312"
+      }
+      tests {
+        local const workflow = ".github/workflows/test.yml"
+        local const valid =
+          """
+          name: Test
+          on: push
+          permissions: {}
+          concurrency:
+            group: ${{ github.workflow }}-${{ github.ref }}
+            cancel-in-progress: true
+          defaults:
+            run:
+              shell: bash
+          jobs:
+            test:
               name: Test
+              runs-on: ubuntu-26.04
+              timeout-minutes: 5
+              steps:
+                - run: echo hello
+          """
+        ["strict exit rejects warning-only findings"] = new Config.StepTest {
+          tmpdir = true
+          before = "git init"
+          files = List(workflow)
+          write { [workflow] = valid.replaceAll("    name: Test\n", "") }
+          expect {
+            code = 1
+            diagnostics {
+              new {
+                path = workflow
+                line = 11
+                severity = "warning"
+                rule = "anonymous-definition"
+                message = "has no"
+              }
+            }
+          }
+        }
+        ["enforces pedantic expression wrapping"] = new Config.StepTest {
+          tmpdir = true
+          before = "git init"
+          files = List(workflow)
+          write {
+            [workflow] =
+              valid.replaceAll("    steps:", "    if: github.event_name == 'push'\n    steps:")
+          }
+          expect {
+            code = 1
+            diagnostics {
+              new {
+                path = workflow
+                line = 15
+                severity = "error"
+                rule = "require-expression-wrapping"
+                message = "must be wrapped"
+              }
+            }
+          }
+        }
+        ["rejects a release job that restores a cache"] = new Config.StepTest {
+          tmpdir = true
+          before = "git init"
+          files = List(workflow)
+          write {
+            [workflow] =
+              """
+              name: Release
               on: push
               permissions: {}
-              concurrency:
-                group: ${{ github.workflow }}-${{ github.ref }}
-                cancel-in-progress: true
-              defaults:
-                run:
-                  shell: bash
               jobs:
-                test:
-                  name: Test
+                release:
                   runs-on: ubuntu-26.04
                   timeout-minutes: 5
                   steps:
-                    - run: echo hello
+                    - uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca
+                    - run: semantic-release
               """
-            ["strict exit rejects warning-only findings"] = new Config.StepTest {
-              tmpdir = true
-              before = "git init"
-              files = List(workflow)
-              write { [workflow] = valid.replaceAll("    name: Test\n", "") }
-              expect {
-                code = 1
-                diagnostics {
-                  new {
-                    path = workflow
-                    line = 11
-                    severity = "warning"
-                    rule = "anonymous-definition"
-                    message = "has no"
-                  }
-                }
-              }
-            }
-            ["enforces pedantic expression wrapping"] = new Config.StepTest {
-              tmpdir = true
-              before = "git init"
-              files = List(workflow)
-              write {
-                [workflow] =
-                  valid.replaceAll("    steps:", "    if: github.event_name == 'push'\n    steps:")
-              }
-              expect {
-                code = 1
-                diagnostics {
-                  new {
-                    path = workflow
-                    line = 15
-                    severity = "error"
-                    rule = "require-expression-wrapping"
-                    message = "must be wrapped"
-                  }
-                }
-              }
-            }
-            ["rejects a release job that restores a cache"] = new Config.StepTest {
-              tmpdir = true
-              before = "git init"
-              files = List(workflow)
-              write {
-                [workflow] =
-                  """
-                  name: Release
-                  on: push
-                  permissions: {}
-                  jobs:
-                    release:
-                      runs-on: ubuntu-26.04
-                      timeout-minutes: 5
-                      steps:
-                        - uses: jdx/mise-action@2d8d4cafcbd33be2ea37d2b6f5ad595363d1f1ca
-                        - run: semantic-release
-                  """
-              }
-              expect {
-                code = 1
-                diagnostics {
-                  new {
-                    path = workflow
-                    line = 9
-                    severity = "error"
-                    rule = "cache-poisoning"
-                    message = "poisoned cache"
-                  }
-                }
-              }
-            }
-            // A finding with a safe fix in the first step, so the fix edits the middle of the file.
-            local const injectable =
-              valid.replaceAll(
-                "      - run: echo hello",
-                "      - run: echo \"${{ github.event.head_commit.message }}\"\n      - run: echo hello",
-              )
-            local const injectableFixed =
-              valid.replaceAll(
-                "      - run: echo hello",
-                """
-                      - run: echo "${HEAD_COMMIT_MESSAGE}"
-                        env:
-                          HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
-                      - run: echo hello
-                """,
-              )
-            ["diff patches a finding with a safe fix"] = new Config.StepTest {
-              run = "diff"
-              tmpdir = true
-              before = "git init"
-              files = List(workflow)
-              write { [workflow] = injectable }
-              expect { files { [workflow] = injectableFixed } }
-            }
-            ["fix applies a safe fix"] = new Config.StepTest {
-              run = "fix"
-              tmpdir = true
-              before = "git init"
-              files = List(workflow)
-              write { [workflow] = injectable }
-              expect { files { [workflow] = injectableFixed } }
-            }
-            // `continue-on-error` is an info-level finding without a fix.
-            local const unfixable =
-              valid.replaceAll(
-                "    timeout-minutes: 5\n",
-                "    timeout-minutes: 5\n    continue-on-error: true\n",
-              )
-            ["fix fails on an info finding it cannot fix"] = new Config.StepTest {
-              run = "fix"
-              tmpdir = true
-              before = "git init"
-              files = List(workflow)
-              write { [workflow] = unfixable }
-              expect {
-                code = 1
-                files { [workflow] = unfixable }
+          }
+          expect {
+            code = 1
+            diagnostics {
+              new {
+                path = workflow
+                line = 9
+                severity = "error"
+                rule = "cache-poisoning"
+                message = "poisoned cache"
               }
             }
           }
+        }
+        // A finding with a safe fix in the first step, so the fix edits the middle of the file.
+        local const injectable =
+          valid.replaceAll(
+            "      - run: echo hello",
+            "      - run: echo \"${{ github.event.head_commit.message }}\"\n      - run: echo hello",
+          )
+        local const injectableFixed =
+          valid.replaceAll(
+            "      - run: echo hello",
+            """
+                  - run: echo "${HEAD_COMMIT_MESSAGE}"
+                    env:
+                      HEAD_COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+                  - run: echo hello
+            """,
+          )
+        ["diff patches a finding with a safe fix"] = new Config.StepTest {
+          run = "diff"
+          tmpdir = true
+          before = "git init"
+          files = List(workflow)
+          write { [workflow] = injectable }
+          expect { files { [workflow] = injectableFixed } }
+        }
+        ["fix applies a safe fix"] = new Config.StepTest {
+          run = "fix"
+          tmpdir = true
+          before = "git init"
+          files = List(workflow)
+          write { [workflow] = injectable }
+          expect { files { [workflow] = injectableFixed } }
+        }
+        // `continue-on-error` is an info-level finding without a fix.
+        local const unfixable =
+          valid.replaceAll(
+            "    timeout-minutes: 5\n",
+            "    timeout-minutes: 5\n    continue-on-error: true\n",
+          )
+        ["fix fails on an info finding it cannot fix"] = new Config.StepTest {
+          run = "fix"
+          tmpdir = true
+          before = "git init"
+          files = List(workflow)
+          write { [workflow] = unfixable }
+          expect {
+            code = 1
+            files { [workflow] = unfixable }
+          }
+        }
+      }
+    }
+  )
+  let (
+    githubActions = new Config.Group {
+      steps {
+        // Offline everywhere but the `ci` profile, which runs `arbitre-online` instead.
+        ["arbitre"] = (arbitre) { profiles = List("!ci") }
+        // The `ci` profile (`HK_PROFILE=ci`) adds arbitre's online checks, which ask the GitHub
+        // API about the actions used (impostor commits, advisories, version comments). Hooks and
+        // local runs skip them (ADR 0004). A lookup GitHub does not answer only warns.
+        // `ARBITRE_ONLINE=1` is the same as `--online`, so the commands stay shared.
+        ["arbitre-online"] = (arbitre) {
+          profiles = List("ci")
+          env { ["ARBITRE_ONLINE"] = "1" }
+          // The `arbitre` step's tests cover the shared options; `hk test` ignores profiles, so
+          // inherited tests would run again online.
+          tests = new Mapping {}
         }
         // Offline check that every `uses:` has an entry in `.github/workflows/actions.lock`; the
         // fix resolves the missing ones through the GitHub API and writes the lockfile (ADR 0005).
@@ -714,12 +727,21 @@ function pick(names: Listing<String>): Mapping<String, Config.Step | Config.Grou
             (acc) { [name] = findCatalogStep(name, catalog) },
       )
   )
+  // Picking the `arbitre` step key alone also picks its `ci` profile variant, so CI still
+  // runs the online checks.
+  let (
+    withArbitreOnline =
+      if (nameList.contains("arbitre") && !nameList.contains("arbitre-online"))
+        (base) { ["arbitre-online"] = findCatalogStep("arbitre-online", catalog) }
+      else
+        base
+  )
   let (
     withOxfmt =
       if (nameList.contains("oxfmt"))
-        (base) { ["oxfmt"] = oxfmtStep(oxfmtExcludesForPick(names)) }
+        (withArbitreOnline) { ["oxfmt"] = oxfmtStep(oxfmtExcludesForPick(names)) }
       else
-        base
+        withArbitreOnline
   )
     if (nameList.contains("mise-fmt") || nameList.contains("mise"))
       tombiFormatLeavesMiseConfigs(withOxfmt)

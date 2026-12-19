@@ -1,8 +1,8 @@
-# 4. Lint GitHub Actions with arbitre only, pedantic and online
+# 4. Lint GitHub Actions with arbitre only, pedantic, online in CI
 
 ## Status
 
-Accepted (2026-12-18)
+Accepted (2026-12-18), amended 2026-12-19 (online checks in CI only)
 
 ## Context
 
@@ -34,13 +34,21 @@ and images, GitHub App tokens, `shell`, `timeout-minutes` and
   `ghalint` and `ghalint-action` are removed;
   [ADR 0005](0005-lock-github-actions-with-the-workflow-lockfile.md) replaces
   `pinact` with `gh-actions-lock`.
-- The `arbitre` step runs `--profile pedantic --online --strict-exit`. The
-  online checks ask GitHub about the actions used (impostor commits, advisories,
-  version comments). A lookup that GitHub does not answer only warns, so the
-  step still runs offline; CI passes `GITHUB_TOKEN`. risu chose the online
-  checks on the default path rather than in a profile (2026-12-18), an exception
-  to the [Profiles](../../AGENTS.md#profiles) rule: a new advisory or a moved
-  tag can fail CI with no file changed, as zizmor's online audits already could.
+- The `arbitre` step runs `--profile pedantic --strict-exit`. The online
+  checks (`--online`) ask GitHub about the actions used (impostor commits,
+  advisories, version comments); a lookup that GitHub does not answer only
+  warns. A new advisory or a moved tag can fail CI with no file changed, as
+  zizmor's online audits already could.
+- The online checks run only in CI (risu, 2026-12-19; on 2026-12-18 they ran on
+  every path). The `arbitre-online` step sets `ARBITRE_ONLINE=1` under the hk
+  profile `ci`, and `arbitre` is skipped there; CI sets `HK_PROFILE=ci` and
+  passes `GITHUB_TOKEN`. In pre-commit hooks they cost about 4 s per run even
+  when every lookup fails, as in a cloud agent session whose proxy refuses the
+  GitHub API (3.9 s against 0.1 s offline), and a lookup that times out waits 20
+  s. arbitre's hook guide also keeps them out of pre-commit unless a token is
+  always set. risu chose an hk profile so that one switch covers every check
+  that calls the GitHub API; hk cannot change a step's command or env by
+  profile, so the profile selects one of two steps.
 - The three ghalint policies above are given up.
 - The step checks every `**/action.y*ml`, as `ghalint-action` did, so a
   published root `action.yml` is linted too.
