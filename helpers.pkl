@@ -517,6 +517,270 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
     }
   )
   let (
+    // No globs: deleting a required file must not disable its check.
+    repository = new Config.Group {
+      steps {
+        ["required-files"] = new Config.Step {
+          check = new Config.CommandSpec {
+            command = new Config.Command {
+              argv =
+                List(
+                  "bun",
+                  "-e",
+                  "{% raw %}" + read("checks/repository.js").text + "{% endraw %}",
+                  "required-files",
+                )
+            }
+            effect = "read"
+          }
+          tests {
+            ["accept an empty gitignore"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                ["README.md"] = "a"
+                ["AGENTS.md"] = "b"
+                [".gitignore"] = ""
+                [".gitattributes"] = "* text=auto eol=lf\n"
+              }
+            }
+            ["detect a missing root guide"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                ["README.md"] = "a"
+                [".gitignore"] = ""
+                [".gitattributes"] = "* text=auto eol=lf\n"
+              }
+              expect {
+                code = 1
+                stderr = "AGENTS.md: add"
+              }
+            }
+          }
+        }
+        ["forbidden-files"] = new Config.Step {
+          check = new Config.CommandSpec {
+            command = new Config.Command {
+              argv =
+                List(
+                  "bun",
+                  "-e",
+                  "{% raw %}" + read("checks/repository.js").text + "{% endraw %}",
+                  "forbidden-files",
+                )
+            }
+            effect = "read"
+          }
+          tests {
+            ["ignore nested files"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                ["examples/CLAUDE.md"] = "x"
+              }
+            }
+            ["reject a second agent entry point"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                ["CLAUDE.md"] = ""
+              }
+              expect {
+                code = 1
+                stderr = "CLAUDE.md: remove"
+              }
+            }
+            ["reject editorconfig"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                [".editorconfig"] = ""
+              }
+              expect {
+                code = 1
+                stderr = ".editorconfig: remove"
+              }
+            }
+          }
+        }
+        ["git-attributes"] = new Config.Step {
+          check = new Config.CommandSpec {
+            command = new Config.Command {
+              argv =
+                List(
+                  "bun",
+                  "-e",
+                  "{% raw %}" + read("checks/repository.js").text + "{% endraw %}",
+                  "git-attributes",
+                )
+            }
+            effect = "read"
+          }
+          tests {
+            ["allow exceptions below the default"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                [".gitattributes"] = "* text=auto eol=lf\n**/fixtures/** -text\n"
+              }
+            }
+            ["reject a late default"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                [".gitattributes"] = "# note\n* text=auto eol=lf\n"
+              }
+              expect {
+                code = 1
+                stderr = ".gitattributes: start"
+              }
+            }
+          }
+        }
+      }
+    }
+  )
+  let (
+    renovate = new Config.Group {
+      steps {
+        ["renovate-config-validator"] = new Config.Step {
+          glob = List(".github/renovate.json", ".github/renovate.jsonc", ".github/renovate.json5")
+          check = "renovate-config-validator --strict"
+        }
+        ["renovate-policy"] = new Config.Step {
+          check = new Config.CommandSpec {
+            command = new Config.Command {
+              argv =
+                List(
+                  "bun",
+                  "-e",
+                  "{% raw %}" + read("checks/renovate-policy.js").text + "{% endraw %}",
+                  "renovate-policy",
+                )
+            }
+            effect = "read"
+          }
+          tests {
+            ["accept pinned preset"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                [".github/renovate.json"] =
+                  "{\"extends\":[\"github>risu729/renovate-config#1.2.3\"]}"
+              }
+            }
+            ["accept comments in JSON"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                [".github/renovate.json"] =
+                  "{\"extends\":[\"github>risu729/renovate-config#1.2.3\"]}"
+              }
+            }
+            ["reject JSON5 syntax in JSONC"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                [".github/renovate.jsonc"] = "{extends: ['github>risu729/renovate-config#1.2.3']}"
+              }
+              expect {
+                code = 1
+                stderr = "SyntaxError"
+              }
+            }
+            ["accept JSON5"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                [".github/renovate.json5"] = "{extends: ['github>risu729/renovate-config#1.2.3',],}"
+              }
+            }
+            ["accept JSONC"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                [".github/renovate.jsonc"] =
+                  "// note\n{\"extends\":[\"github>risu729/renovate-config#1.2.3\"]}"
+              }
+            }
+            ["accept the preset self reference"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                [".github/renovate.json"] = "{\"extends\":[\"github>risu729/renovate-config\"]}"
+              }
+              env { ["HK_CONFIG_RENOVATE_SELF"] = "1" }
+            }
+            ["reject missing config"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+              }
+              expect {
+                code = 1
+                stderr = "Keep exactly one"
+              }
+            }
+            ["reject shadowed config"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                [".github/renovate.json"] =
+                  "{\"extends\":[\"github>risu729/renovate-config#1.2.3\"]}"
+                ["renovate.json"] = "{\"extends\":[\"github>risu729/renovate-config#1.2.3\"]}"
+              }
+              expect {
+                code = 1
+                stderr = "Keep exactly one"
+              }
+            }
+            ["reject an unpinned consumer"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                [".github/renovate.json"] = "{\"extends\":[\"github>risu729/renovate-config\"]}"
+              }
+              expect {
+                code = 1
+                stderr = "extend github>"
+              }
+            }
+            ["ignore comments and nested presets"] = new Config.StepTest {
+              tmpdir = true
+              files = List("unrelated.txt")
+              write {
+                ["unrelated.txt"] = "change"
+                [".github/renovate.json5"] =
+                  "// {\"extends\":[\"github>risu729/renovate-config#1.2.3\"]}\n{nested:{\"extends\":[\"github>risu729/renovate-config#1.2.3\"]}}"
+              }
+              expect {
+                code = 1
+                stderr = "extend github>"
+              }
+            }
+          }
+        }
+      }
+    }
+  )
+  let (
     hygiene = new Config.Group {
       steps {
         ["newlines"] = Builtins.newlines
@@ -645,6 +909,8 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
         diagnostic_format = "sarif"
       }
       ["mise"] = mise
+      ["repository"] = repository
+      ["renovate"] = renovate
       ["hygiene"] = hygiene
       // hk 2.17's builtin runs betterleaks 1 (`dir`, `--verbose`), which betterleaks 2 rejects.
       // Same argv as hk 2.18's builtin for betterleaks 2 (jdx/hk#2089); drop this override
@@ -692,7 +958,20 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
 /// Group keys searched when [pick] names a step that is not a top-level catalog key.
 /// Add new groups here when introducing a catalog group.
 local const catalogGroupNames =
-  List("github-actions", "shell", "rust", "tombi", "rumdl", "ruff", "ryl", "mise", "hygiene", "pkl")
+  List(
+    "github-actions",
+    "shell",
+    "rust",
+    "tombi",
+    "rumdl",
+    "ruff",
+    "ryl",
+    "mise",
+    "hygiene",
+    "pkl",
+    "repository",
+    "renovate",
+  )
 
 /// Resolve a step name from inside a catalog group (not a top-level pick key).
 function findCatalogStep(

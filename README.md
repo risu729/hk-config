@@ -103,8 +103,15 @@ steps = (helpers.pick(new Listing { "rumdl" })) {
 | `ruff` | `ruff`, `ruff-format` |
 | `ryl` | `ryl`, `ryl-format` |
 | `mise` | `mise-fmt`, `mise-tasks`, `mise-lock`, `mise-policy` |
+| `repository` | `required-files`, `forbidden-files`, `git-attributes` |
+| `renovate` | `renovate-policy`, `renovate-config-validator` |
 | `hygiene` | `newlines`, `trailing-whitespace`, `mixed-line-ending`, `byte-order-marker`, `fix-smart-quotes`, `check-merge-conflict`, `check-case-conflict`, `check-symlinks`, `destroyed-symlinks`, `forbid-submodules`, `check-shebang-scripts-are-executable`, `check-executables-have-shebangs` |
 | `pkl` | `pkl`, `pkl-format` |
+
+Pick `repository` and `renovate-policy` for the
+[shared conventions](docs/adr/0007-check-repository-conventions.md).
+Pick `renovate` in place of `renovate-policy` to include strict validation.
+Only the preset repository sets `HK_CONFIG_RENOVATE_SELF=1` on the policy step.
 
 The `pkl` step skips `hk.pkl` and `hk.local.pkl` files: `hk-validate` evaluates
 them with hk's own evaluator, and Apple's `pkl eval` would download their remote
@@ -149,6 +156,9 @@ All pickable step keys and the **mise tools** to install for each
 | `hk-validate` | `hk` |
 | `pkl` | `pkl` |
 | `pkl-format` | `pkl` |
+| `required-files`, `forbidden-files`, `git-attributes` | `bun` |
+| `renovate-policy` | `bun` |
+| `renovate-config-validator` | `npm:renovate`, `node` |
 | `newlines` | `hk` |
 | `trailing-whitespace` | `hk` |
 | `mixed-line-ending` | `hk` |
