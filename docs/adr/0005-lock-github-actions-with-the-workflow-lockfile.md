@@ -74,7 +74,7 @@ container images.
   arbitre's `unpinned-uses` and the `gh-actions-lock` step still check the
   pins there. CodeQL runs as a workflow (advanced setup), not as default setup,
   in every public repository (risu, 2026-12-19), so the exclusion lives in the
-  repository.
+  repository ([CodeQL rules](../codeql.md)).
 
 ## Consequences
 
