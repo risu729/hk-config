@@ -67,7 +67,7 @@ helpers.pick(new Listing { "pkl" })  // pkl, pkl-format
 ```pkl
 helpers.pick(new Listing {
   "pkl-format"  // not the pkl step
-  "arbitre"     // not the whole github-actions group
+  "arbitre"     // with arbitre-online, not the whole github-actions group
 })
 ```
 
@@ -95,7 +95,7 @@ steps = (helpers.pick(new Listing { "rumdl" })) {
 
 | Key | Steps |
 | --- | --- |
-| `github-actions` | `arbitre`, `gh-actions-lock` |
+| `github-actions` | `arbitre`, `arbitre-online`, `gh-actions-lock` |
 | `shell` | `shfmt`, `shellcheck` |
 | `rust` | `clippy`, `rustfmt`, `cargo-deny` |
 | `tombi` | `tombi`, `tombi-format` |
@@ -129,6 +129,7 @@ All pickable step keys and the **mise tools** to install for each
 | Step | mise tools |
 | --- | --- |
 | `arbitre` | `arbitre`, `shellcheck` |
+| `arbitre-online` | `arbitre`, `shellcheck` |
 | `gh-actions-lock` | `gh-actions-lock` |
 | `shfmt` | `shfmt` |
 | `shellcheck` | `shellcheck` |
@@ -199,17 +200,28 @@ Actions runs them with `pipefail`, which shellcheck cannot see there.
 
 ### GitHub Actions linting
 
-The `arbitre` step (jactionlint before v3) runs the `pedantic` profile with the
-online checks to check workflows, every composite action (`**/action.y*ml`), and
+The `arbitre` step (jactionlint before v3) runs the `pedantic` profile to check
+workflows, every composite action (`**/action.y*ml`), and
 Dependabot configuration: syntax, expressions, security, and policy, including
 current GitHub runner labels. Every reported severity fails the check
 (`--strict-exit`). arbitre also covers the audits of zizmor and most policies of
 ghalint, so the group runs no separate step for them
 ([ADR 0004](docs/adr/0004-lint-github-actions-with-arbitre.md) lists what it
-gives up). `--online` asks GitHub about the actions used (impostor commits,
-advisories, version comments); it reads `GITHUB_TOKEN` or `GH_TOKEN`, or
-`gh auth token`, and only warns when a lookup gets no answer, so pass
-`GITHUB_TOKEN: ${{ github.token }}` to the CI step that runs hk. `hk fix` and
+gives up).
+
+The checks that call the GitHub API run only in CI, under the hk profile `ci`.
+There `arbitre-online` replaces `arbitre` and adds `--online`, which asks GitHub
+about the actions used (impostor commits, advisories, version comments). It
+reads `GITHUB_TOKEN` or `GH_TOKEN`, or `gh auth token`, and only warns when a
+lookup gets no answer. Pass both to the CI step that runs hk:
+
+```yaml
+env:
+  HK_PROFILE: ci
+  GITHUB_TOKEN: ${{ github.token }}
+```
+
+Picking the `arbitre` step key also picks `arbitre-online`. `hk fix` and
 pre-commit apply arbitre's safe fixes and fail on the findings that remain. The
 step preserves the strict shellcheck options.
 
