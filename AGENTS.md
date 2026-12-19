@@ -627,7 +627,9 @@ search did not return for pins in open pull requests.
 When a change needs consumers to adapt, update them instead of adding backward
 compatibility to the shared configuration. Release the shared configuration
 first, then open a PR in each consumer that pins the new release, and link those
-PRs from the shared configuration PR. Do not merge consumer PRs outside these
+PRs from the shared configuration PR. Follow the
+[repository linking policy](https://github.com/risu729/handbook/blob/main/development/links.md)
+when linking private consumers. Do not merge consumer PRs outside these
 eight repositories unless the owner says to (see
 [Change Workflow](#change-workflow)).
 
