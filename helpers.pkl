@@ -486,7 +486,13 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
   let (
     pklGroup = new Config.Group {
       steps {
-        ["pkl"] = Builtins.pkl
+        // hk evaluates hk.pkl files with its own evaluator (pklr), which `hk-validate` runs. Apple's
+        // `pkl eval` would only repeat that, and it downloads the remote presets.pkl and helpers.pkl
+        // modules through a TLS stack that trusts only pkl's bundled roots and `~/.pkl/cacerts`, so
+        // it fails behind a TLS-inspecting proxy (risu, 2026-12-19).
+        ["pkl"] = (Builtins.pkl) {
+          exclude = List("**/hk.pkl", "**/hk.local.pkl")
+        }
         ["pkl-format"] = new Config.Step {
           types = Builtins.pkl_format.types
           check_list_files = Builtins.pkl_format.check_list_files
