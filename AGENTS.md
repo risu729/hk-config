@@ -504,10 +504,11 @@ Release with a `fix:` commit when consumers need the new hk version.
   review by a reviewer that did not write the change (for an agent-authored PR,
   a separate review agent) before merging. Address each finding and summarize
   the review in the PR description.
-- Before merging, wait until every CI job has finished. The required `CI Check`
-  job runs only to fail when another job failed or was cancelled, so it shows as
-  skipped when everything passed. CodeQL is also required. Never skip, disable
-  or weaken a test or check to get CI green.
+- Before merging, wait for all CI jobs. Check the required jobs on the final
+  PR head and the separate CodeQL rule. Investigate unexpected skips. Never
+  skip, disable or weaken a test or check to get CI green.
+- When adding, removing or renaming validation jobs, update the required
+  contexts in [infra](https://github.com/risu729/infra) in the same rollout.
 - Do not write an ADR, code or a PR for a design still under discussion with the
   owner. Propose it to the owner first and start only after explicit approval.
 - Branches of merged PRs are deleted automatically. Delete branches of closed or

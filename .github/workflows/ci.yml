@@ -46,24 +46,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
 
-  ci-check:
-    name: CI Check
-    needs:
-      - lint
-    if: >-
-      ${{ !cancelled() && (contains(needs.*.result, 'failure')
-      || contains(needs.*.result, 'cancelled')) }}
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    permissions: {}
-
-    steps:
-      - run: exit 1
-
   actions-timeline:
     name: Generate Actions Timeline
     needs:
-      - ci-check
+      - lint
     if: ${{ always() && !cancelled() }}
 
     runs-on: ubuntu-26.04
