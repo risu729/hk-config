@@ -41,8 +41,11 @@ and images, GitHub App tokens, `shell`, `timeout-minutes` and
   zizmor's online audits already could.
 - The online checks run only in CI (risu, 2026-12-19; on 2026-12-18 they ran on
   every path). The `arbitre-online` step sets `ARBITRE_ONLINE=1` under the hk
-  profile `ci`, and `arbitre` is skipped there; CI sets `HK_PROFILE=ci` and
-  passes `GITHUB_TOKEN`. In pre-commit hooks they cost about 4 s per run even
+  profile `ci`, and `arbitre` is skipped there; CI passes `--profile ci` to
+  the hk command and `GITHUB_TOKEN` to the step. The flag, not `HK_PROFILE`
+  in the step env, keeps the profile to that one hk run: a step env also
+  reached a test that plans hk in a consumer's CI step (risu, 2026-12-19 15:37
+  UTC). In pre-commit hooks they cost about 4 s per run even
   when every lookup fails, as in a cloud agent session whose proxy refuses the
   GitHub API (3.9 s against 0.1 s offline), and a lookup that times out waits 20
   s. arbitre's hook guide also keeps them out of pre-commit unless a token is

@@ -219,12 +219,20 @@ arbitre's online checks run only in CI, under the hk profile `ci`. There
 `arbitre-online` replaces `arbitre` and adds `--online`, which asks GitHub
 about the actions used (impostor commits, advisories, version comments). It
 reads `GITHUB_TOKEN` or `GH_TOKEN`, or `gh auth token`, and only warns when a
-lookup gets no answer. Pass both to the CI step that runs hk:
+lookup gets no answer. Pass `--profile ci` to the hk command that CI runs, not
+`HK_PROFILE` in the step env, which would also reach other hk runs in that step,
+such as tests that plan hk (risu, 2026-12-19). A mise task adds it next to
+`--github-annotations`, and the CI step passes the token:
+
+```toml
+[tasks.check]
+run = "hk check --all{% if env.GITHUB_ACTIONS is defined %} --github-annotations --profile ci{% endif %}"
+```
 
 ```yaml
-env:
-  HK_PROFILE: ci
-  GITHUB_TOKEN: ${{ github.token }}
+- run: mise run check
+  env:
+    GITHUB_TOKEN: ${{ github.token }}
 ```
 
 Picking the `arbitre` step key also picks `arbitre-online`; picking

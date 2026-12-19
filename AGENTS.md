@@ -353,7 +353,8 @@ explicitly (`--profile <name>` or a task flag). Do not use profiles to skip
 required lint on every commit.
 
 Checks that call the GitHub API run only under the `ci` profile, which CI
-enables with `HK_PROFILE=ci` (risu, 2026-12-19): `arbitre-online` replaces
+enables by passing `--profile ci` to the hk command, not `HK_PROFILE` in the
+step env (risu, 2026-12-19): `arbitre-online` replaces
 `arbitre` there ([ADR 0004](docs/adr/0004-lint-github-actions-with-arbitre.md)).
 A check that needs a token or the GitHub API goes in that profile; keep an
 offline variant on the default path when there is one. The `gh-actions-lock`
