@@ -28,11 +28,11 @@ Unknown step names fail at eval time.
 
 Pick every catalog group and step that has files to check in the repository,
 even if it is only one file: a repository with a single `README.md` picks
-`rumdl`, and its `hk.pkl` alone is enough for `hk-validate` and `pkl`. Steps
-that read any text file (`hygiene`, `betterleaks`) apply to every repository.
-Pick a group by its key rather than listing all of its steps. Leave out an
-applicable step only when it cannot run in the repository, and say why in a
-comment in `hk.pkl` (risu, 2026-12-18).
+`rumdl`, and its `hk.pkl` alone is enough for `hk-validate` and the `pkl` group.
+Steps that read any text file (`hygiene`, `betterleaks`) apply to every
+repository. Pick a group by its key rather than listing all of its steps. Leave
+out an applicable step only when it cannot run in the repository, and say why in
+a comment in `hk.pkl` (risu, 2026-12-18).
 
 `presets.pkl` sets `min_hk_version` and `recheck_after_fix` only. Assign
 `steps = helpers.pick(...)` to use hk's implicit `check`, `fix`, and
@@ -105,6 +105,12 @@ steps = (helpers.pick(new Listing { "rumdl" })) {
 | `mise` | `mise-fmt`, `mise-tasks`, `mise-lock`, `mise-policy` |
 | `hygiene` | `newlines`, `trailing-whitespace`, `mixed-line-ending`, `byte-order-marker`, `fix-smart-quotes`, `check-merge-conflict`, `check-case-conflict`, `check-symlinks`, `destroyed-symlinks`, `forbid-submodules`, `check-shebang-scripts-are-executable`, `check-executables-have-shebangs` |
 | `pkl` | `pkl`, `pkl-format` |
+
+The `pkl` step skips `hk.pkl` and `hk.local.pkl` files: `hk-validate` evaluates
+them with hk's own evaluator, and Apple's `pkl eval` would download their remote
+modules through a TLS stack that trusts only pkl's bundled roots and
+`~/.pkl/cacerts` (risu, 2026-12-19). `pkl-format` still formats them; it needs
+no network.
 
 The `ryl` steps read the consumer's `.ryl.toml`. Copy this repository's
 [`.ryl.toml`](.ryl.toml) unchanged; it is strict and explains each exception.
@@ -272,7 +278,8 @@ steps = (helpers.pick(new Listing { "ryl" })) {
 
 `hk-validate` runs `hk validate --deny-warnings`, so configuration warnings fail
 the step. It watches `hk.pkl`, `hk.local.pkl`, `.config/hk.pkl`, and
-`.config/hk.local.pkl`. Extend its `glob` for additional preset files.
+`.config/hk.local.pkl`. Extend its `glob` for additional preset files and for
+the `hk.pkl` of each `subprojects` entry: the `pkl` step skips those files.
 
 ### Hook behavior
 
