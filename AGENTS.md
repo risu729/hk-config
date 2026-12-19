@@ -399,6 +399,15 @@ typecheck), or extra `glob` entries (`checkJs`, `.astro`, …). Install
 `npm:typescript` (e.g. `7.0.1-rc` for the native compiler) via mise for
 `hk install --mise`.
 
+## Shared linter settings
+
+When changing a copied linter configuration, inspect every active consumer
+and update all affected copies together. Preserve project-specific overrides.
+Apply the same process to identical copies such as `.ryl.toml` until
+[automatic synchronization](https://github.com/risu729/hk-config/issues/375)
+is available. Install the actual tool by default, with the
+[Renovate exception](docs/adr/0007-check-repository-conventions.md).
+
 ## hk version bumps
 
 [`presets.pkl`](presets.pkl) inlines `min_hk_version = "x.y.z"` and
