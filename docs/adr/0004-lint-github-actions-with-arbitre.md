@@ -52,7 +52,7 @@ and images, GitHub App tokens, `shell`, `timeout-minutes` and
 - The three ghalint policies above are given up.
 - The step checks every `**/action.y*ml`, as `ghalint-action` did, so a
   published root `action.yml` is linted too.
-- arbitre 3.0.0 does not see the values of `case()` in a concurrency group
+- arbitre 3.0.0 did not see the values of `case()` in a concurrency group
   ([jdx/arbitre#445](https://github.com/jdx/arbitre/issues/445)). Repositories
   ignored the findings it caused with `# arbitre ignore=` and a link to the
   issue. arbitre 3.1.0 fixes it, and the ignores were removed with the bump to
