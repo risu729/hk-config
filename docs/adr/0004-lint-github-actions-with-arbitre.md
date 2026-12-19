@@ -54,8 +54,9 @@ and images, GitHub App tokens, `shell`, `timeout-minutes` and
   published root `action.yml` is linted too.
 - arbitre 3.0.0 does not see the values of `case()` in a concurrency group
   ([jdx/arbitre#445](https://github.com/jdx/arbitre/issues/445)). Repositories
-  ignore the findings it causes with `# arbitre ignore=` and a link to the
-  issue, and remove the ignores once it is fixed.
+  ignored the findings it caused with `# arbitre ignore=` and a link to the
+  issue. arbitre 3.1.0 fixes it, and the ignores were removed with the bump to
+  3.1.0.
 
 ## Consequences
 
