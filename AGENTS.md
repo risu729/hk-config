@@ -425,7 +425,9 @@ sets top-level `steps` (or uses `standardHooks()` for explicit hooks).
 ## Development
 
 `mise install` installs the pinned tools. Outside CI, its postinstall hook also
-runs `hk install --mise`, which installs the git hooks.
+runs `hk install --mise`, which installs the git hooks. Commit through the
+pre-commit hook, which runs the hk checks on the staged files before CI does; do
+not bypass it with `git commit --no-verify` or `HK=0`.
 
 | Task | Command |
 | --- | --- |
