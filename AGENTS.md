@@ -27,17 +27,16 @@ correctness.
 ## Design conventions
 
 - **Start from hk builtins, even for stricter rules.** Check the builtin in the
-  pinned hk release first. Prefer the tool's configuration for stricter rules
-  so the builtin can stay unchanged. If flags, scope or ordering must change,
-  amend only the fields that differ and explain why. Keep checks, fix probes
-  and fixes consistent. Follow the test constraint below when a builtin
-  carries tests. Define a new step only when reuse cannot express the required
-  behavior, and reuse applicable parts of the builtin even then.
+  pinned hk release first. When stricter rules need extra flags, follow
+  [Shared linter settings](#shared-linter-settings). If flags, scope or ordering
+  must change, amend only the fields that differ and explain why. Keep checks,
+  fix probes and fixes consistent. Follow the test constraint below when a
+  builtin carries tests. Define a new step only when reuse cannot express the
+  required behavior, and reuse applicable parts of the builtin even then.
 
 - **Share behavior, avoid aliases.** When a missing step is already available
   unchanged from hk, use `helpers.builtins()` in the consumer. Do not add a
-  catalog entry just to re-export it. This includes a tool made stricter
-  entirely through its own configuration. Keep existing pick keys compatible.
+  catalog entry just to re-export it. Keep existing pick keys compatible.
   Add reusable changes to step behavior and missing language checks here from
   the first consumer. Aim for the strictest practical settings, test them on
   real inputs and document narrow exceptions. Keep repository-specific build
@@ -91,8 +90,8 @@ and catalog examples.
 ## Mental model
 
 1. hk **selects files** (`glob`, `types`, `exclude`, groups `dir`).
-2. Each tool enforces quality via **CLI flags** and its own config
-   (`.oxfmtrc.json`, etc.).
+2. Each tool enforces quality through **CLI flags** and, when needed, a
+   configuration file.
 3. [`helpers.pkl`](helpers.pkl) exports a lazy **`lintSteps()`** catalog and
    **`pick()`** to opt in. Builtin references live inside `lintSteps()` so
    `pkl eval helpers.pkl` does not load every builtin at module load time.
@@ -413,6 +412,15 @@ typecheck), or extra `glob` entries (`checkJs`, `.astro`, …). Install
 
 ## Shared linter settings
 
+If CLI flags cover all required lint or formatting rules, do not create a
+configuration file. Put shared flags in the hk-config step so consumers can
+adopt the same rules and receive updates without copying files.
+
+Use a configuration file when flags cannot express the required behavior,
+such as per-rule options or path-specific exceptions. Keep the builtin
+unchanged when the required file already supplies the policy. Avoid defining
+the same rule in both places.
+
 When changing a copied linter configuration, inspect every active consumer
 and update all affected copies together. Preserve project-specific overrides.
 Apply the same process to identical copies such as `.ryl.toml` until
@@ -431,7 +439,8 @@ sets top-level `steps` (or uses `standardHooks()` for explicit hooks).
 
 ## Checklist for new steps
 
-1. Builtin sufficient? If not, minimal override with intent comment.
+1. Can the builtin run unchanged? Can shared flags cover all the rules
+   without a configuration file? Explain any necessary override.
 2. Custom step or hook? Use `new Config.Step` / `new Config.Hook` (not anonymous
    `{ … }`).
 3. File scope — keep builtin `glob` unless `types`, `exclude`, or a narrower

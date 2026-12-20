@@ -5,7 +5,8 @@ projects.
 
 Design goal: **strict linters** (warnings as errors, stale suppressions
 reported, pedantic modes where available) with **opt-in** step selection. hk
-selects files; each tool enforces quality via CLI flags and its own config file.
+selects files. Tools enforce rules through CLI flags and configuration files
+when needed.
 
 See [AGENTS.md](AGENTS.md) for how to extend the catalog.
 
@@ -268,9 +269,10 @@ workflows the lockfile already lists.
 
 ### Repo-specific overrides
 
-Pick existing catalog steps first. For a missing step, use the hk builtin
-directly if it fits, including when the tool's configuration supplies stricter
-rules. Avoid adding a catalog alias for an unchanged builtin.
+Pick existing catalog steps first. Use an uncatalogued hk builtin directly when
+it fits. If extra flags cover all required rules,
+[share the flags in hk-config](AGENTS.md#shared-linter-settings) instead of
+creating a configuration file in each repository.
 [Contribute reusable behavior](AGENTS.md#design-conventions) here even for the
 first consumer. Keep repository-specific preparation and inputs local.
 
@@ -295,9 +297,10 @@ from a different hk release than the preset's `Config` ("Expected value of type
 `Step|Group`, but got type `Config#Step`"). `helpers.builtins()` matches it as
 long as `presets.pkl` and `helpers.pkl` are imported at the same version.
 
-For a Go module, install Go and golangci-lint v2. Select strict linters and
-formatters such as gofumpt and goimports in the tool's root configuration.
-The shared step verifies its schema even when only the configuration changes:
+For example, a Go module may need per-linter settings such as requiring an
+explanation for every `nolint` directive. With Go and golangci-lint v2
+installed, use the builtins for linting and formatting and the shared step to
+verify the root configuration even when only that file changes:
 
 ```pkl
 steps = (helpers.pick(new Listing { "golangci-lint-config" })) {
