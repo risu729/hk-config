@@ -6,9 +6,10 @@ import "../helpers.pkl"
 // Upstream owns builtin coverage; test only the steps whose policy differs here: the stricter
 // arbitre policy, pkl-format without the builtin's `sh -c` script, strict ryl without its diff
 // probe, the custom mise lockfile check, the repository, Renovate and mise policies, shellcheck with its optional
-// checks, and betterleaks 2 until hk 2.18.
+// checks, golangci-lint configuration validation, and betterleaks 2 until hk 2.18.
 local picked =
   helpers.pick(new Listing {
+    "golangci-lint-config"
     "arbitre"
     "pkl-format"
     "mise-lock"

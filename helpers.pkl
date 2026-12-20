@@ -306,6 +306,32 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
     }
   )
   let (
+    go = new Config.Group {
+      steps {
+        ["golangci-lint"] = Builtins.golangci_lint
+        ["golangci-lint-format"] = Builtins.golangci_lint_fmt
+        // Neither builtin checks the configuration schema on a config-only change.
+        ["golangci-lint-config"] = new Config.Step {
+          glob = List(".golangci.yml", ".golangci.yaml", ".golangci.toml", ".golangci.json")
+          check = "golangci-lint config verify"
+          tests {
+            ["accept a v2 config"] = new Config.StepTest {
+              tmpdir = true
+              files = List(".golangci.yml")
+              write { [".golangci.yml"] = "version: \"2\"\n" }
+            }
+            ["reject an unknown key"] = new Config.StepTest {
+              tmpdir = true
+              files = List(".golangci.yml")
+              write { [".golangci.yml"] = "version: \"2\"\nunknownField: true\n" }
+              expect { code = 3 }
+            }
+          }
+        }
+      }
+    }
+  )
+  let (
     rust = new Config.Group {
       steps {
         ["clippy"] = (Builtins.cargo_clippy) {
@@ -887,6 +913,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
     new {
       ["github-actions"] = githubActions
       ["shell"] = shell
+      ["go"] = go
       ["rust"] = rust
       ["oxlint"] = (Builtins.ox_lint) {
         // Builtin `--deny-warnings`; also fail on stale `oxlint-ignore` directives.
@@ -961,6 +988,7 @@ local const catalogGroupNames =
   List(
     "github-actions",
     "shell",
+    "go",
     "rust",
     "tombi",
     "rumdl",

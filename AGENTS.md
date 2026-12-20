@@ -26,10 +26,18 @@ correctness.
 
 ## Design conventions
 
-- **Start from builtins** — hk ships maintained step definitions; use
-  `Builtins.*` as-is when they already match this preset's goals. Override only
-  for stricter CLI, different file selection, or ordering — and comment why each
-  override differs from the builtin.
+- **Start from hk builtins, even for stricter rules.** Check the builtin in the
+  pinned hk release first. Prefer the tool's configuration for stricter rules
+  so the builtin can stay unchanged. If flags, scope or ordering must change,
+  amend only the fields that differ and explain why. Keep checks, fix probes
+  and fixes consistent. Follow the test constraint below when a builtin
+  carries tests. Define a new step only when reuse cannot express the required
+  behavior, and reuse applicable parts of the builtin even then.
+
+- **Share language tooling from the first consumer.** Add reusable checks and
+  formatters to this catalog. Aim for the strictest practical settings, test
+  them on real inputs and document narrow exceptions. Leave repository-specific
+  inputs, build preparation and integration tests with the consumer.
 
 - **Keep necessary README.md instructions accurate** — update existing tables,
   profiles, or consumer instructions when a catalog change makes them
