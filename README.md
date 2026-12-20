@@ -127,7 +127,12 @@ steps = (helpers.pick(new Listing { "rumdl" })) {
 
 Pick `repository` and `renovate-policy` for the
 [shared conventions](docs/adr/0007-check-repository-conventions.md).
-Pick `renovate` in place of `renovate-policy` to include strict validation.
+For a preset or a complex local configuration, pick `renovate` in place of
+`renovate-policy` and pin Node.js and `npm:renovate` in mise. The group runs
+both the policy and `renovate-config-validator --strict`. Use it when several
+custom managers, custom datasources or interacting rules make a mistake hard
+to spot. For a preset pin and straightforward overrides, keep the lighter
+policy check to avoid installing Renovate.
 Only the preset repository sets `HK_CONFIG_RENOVATE_SELF=1` on the policy step.
 
 The `pkl` step skips `hk.pkl` and `hk.local.pkl` files: `hk-validate` evaluates

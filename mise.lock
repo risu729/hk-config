@@ -307,6 +307,15 @@ url = "https://unofficial-builds.nodejs.org/download/release/v26.15.1/node-v26.1
 checksum = "sha256:61736b6519adcc3142aba5a7cffe0763cd750f96b58a27ea4c95f109d9fe6515"
 url = "https://nodejs.org/dist/v26.15.1/node-v26.15.1-darwin-arm64.tar.gz"
 
+[[tools."npm:renovate"]]
+version = "45.43.8"
+aube = { path = ".mise/locks/npm-renovate/45.43.8~aa673d8d", digest = "sha256:c8e76d209be3db4f7af4edd76ad65ec34258484d0572a18cabda0b47749ab974" }
+backend = "npm:renovate"
+specifiers = ["45.43.8"]
+
+[tools."npm:renovate".options]
+trust_policy_excludes = '["@yarnpkg/libzip@3.2.2"]'
+
 [[tools."npm:semantic-release"]]
 version = "26.0.3"
 aube = { path = ".mise/locks/npm-semantic-release/26.0.3", digest = "sha256:76f24a9e845288bdeb4f640ee85d24c77680841a291b436f04db85bf8186f338" }

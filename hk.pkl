@@ -14,7 +14,7 @@ local picked =
       "shell"
       "mise"
       "repository"
-      "renovate-policy"
+      "renovate"
       "hygiene"
       "betterleaks"
       "hk-validate"
