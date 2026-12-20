@@ -30,10 +30,13 @@ facts {
       for (spec in List(step.check_diff, step.fix)) {
         spec.command.argv.contains("--no-config")
         spec.command.argv.contains("MD063.enabled = false")
+        spec.command.argv.contains("MD013.code-blocks = false")
+        !spec.command.argv.any((arg) -> arg.startsWith("MD013.tables"))
         spec.command.argv.last == "{{files}}"
       }
     }
-    md["rumdl"].check.command.argv.contains("MD013.tables = false")
+    md["rumdl"].check.command.argv.contains("MD013.code-blocks = false")
+    !md["rumdl"].check.command.argv.any((arg) -> arg.startsWith("MD013.tables"))
   }
   ["Ruff keeps the target in both halves of the diff probe and in format"] {
     py["ruff"].check_diff.command.split("--target-version py312 --select E4,E7,E9,F").length == 3
