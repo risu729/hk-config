@@ -348,9 +348,7 @@ hook.
 `mise-fmt` also owns those root mise config files against `tombi-format`:
 `pick()` adds `Builtins.mise.glob` to the `tombi-format` exclude (the step or
 the one inside the `tombi` group) when `mise` or `mise-fmt` is picked.
-`mise fmt` has a fixed two-space indent and 80-column arrays, and the shared
-`tombi.toml` indents with tabs, so a wrapped array fails one of the two. `tombi`
-lint still checks them.
+Keep a single formatter for mise arrays and comments. Tombi still lints them.
 
 ### Profiles
 
@@ -432,6 +430,21 @@ Use a configuration file when flags cannot express the required behavior,
 such as per-rule options or path-specific exceptions. Keep the builtin
 unchanged when the required file already supplies the policy. Avoid defining
 the same rule in both places.
+
+Make shared defaults overridable without copying a step. Let consumers add,
+replace or drop a rule and opt into native configuration for scoped settings.
+Document any discovery switch, file precedence and CLI options that still win.
+Keep arbitrary settings in argv. Test both the shared default and an override
+through check, fix and every probe. Keep small Python projects on the shared
+strict Ruff group even if they have only one script.
+
+Use each formatter's default for layout, including indentation, wrapping,
+quotes and spacing. Different tools may produce different styles. When a tool
+preserves mixed input, choose one consistent style for that tool. Change a
+default only for a current constraint such as a parser incompatibility or an
+unbreakable line. Document the reason by the setting, test it on real files
+and remove it when the constraint disappears. Keep semantic checks strict.
+See [ADR 0002](docs/adr/0002-no-editorconfig.md).
 
 When changing a copied linter configuration, inspect every active consumer and
 update all affected copies together. Preserve project-specific overrides. For
