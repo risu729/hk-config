@@ -366,10 +366,9 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       // fix. Otherwise it fails without one, so `fix` runs and fails on what it leaves.
       check_diff = "hk util sarif-diff -- arbitre --profile pedantic --format sarif {{ files }}"
       fix = "arbitre --profile pedantic --strict-exit --fix {{ files }}"
-      // SC2312: check-extra-masked-returns. GitHub Actions runs bash with
-      // pipefail, but shellcheck cannot detect that from workflow files.
+      // Include masked failures (SC2312) even in steps that run with pipefail.
       env {
-        ["SHELLCHECK_OPTS"] = "--enable=all --exclude=SC2312"
+        ["SHELLCHECK_OPTS"] = "--enable=all"
       }
       tests {
         local const workflow = ".github/workflows/test.yml"
@@ -392,6 +391,26 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
               steps:
                 - run: echo hello
           """
+        local const masked =
+          valid.replaceAll("echo hello", #"echo "dir=$(pwd)" >> "${GITHUB_OUTPUT}""#)
+        ["rejects a masked command substitution"] = new Config.StepTest {
+          tmpdir = true
+          before = "git init"
+          files = List(workflow)
+          write { [workflow] = masked }
+          expect {
+            code = 1
+            diagnostics {
+              new {
+                path = workflow
+                line = 16
+                severity = "error"
+                rule = "shellcheck"
+                message = "SC2312"
+              }
+            }
+          }
+        }
         ["strict exit rejects warning-only findings"] = new Config.StepTest {
           tmpdir = true
           before = "git init"
@@ -553,9 +572,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
         ["shellcheck"] = (Builtins.shellcheck) {
           // `--external-sources` follows sourced files; not in builtin.
           // `--enable=all` adds every optional check, such as `[[ ]]` in bash (SC2292), braces
-          // around variables (SC2250) and masked return values (SC2312). Unlike the arbitre
-          // step, SC2312 stays on: shellcheck sees a script's own `set -o pipefail`, so it reports
-          // only return values that are really masked.
+          // around variables (SC2250) and masked return values (SC2312).
           check = "shellcheck --external-sources --enable=all --format=gcc {{ files }}"
           diagnostic_format = "gcc"
           // The builtin probe runs without these options: it would exit 0 on a file whose only
@@ -587,7 +604,6 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
                 files { ["test.sh"] = unbraced }
               }
             }
-            // SC2312 is excluded only for workflow `run:` steps (see arbitre).
             local const masked = "#!/bin/sh\nls \"$(pwd)\"\n"
             ["check fails on a masked return value"] = (
               Builtins.shellcheck.tests["check good file"]

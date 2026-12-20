@@ -279,8 +279,9 @@ steps = (helpers.pick(new Listing { "mise" })) {
 
 `shellcheck` runs every optional check (`--enable=all`), including SC2312, which
 reports a command substitution whose failure is masked, such as `echo "$(cmd)"`.
-Only the `arbitre` step excludes SC2312, in workflow `run:` steps: GitHub
-Actions runs them with `pipefail`, which shellcheck cannot see there.
+The `arbitre` steps enable the same optional checks for `run:` scripts. Assign
+command output before printing it so a failure stops the step even when the
+outer command would succeed.
 
 ### GitHub Actions linting
 
@@ -292,6 +293,14 @@ current GitHub runner labels. Every reported severity fails the check
 ghalint, so the group runs no separate step for them
 ([ADR 0004](docs/adr/0004-lint-github-actions-with-arbitre.md) lists what it
 gives up).
+
+Copy [`.github/arbitre.yaml`](.github/arbitre.yaml) into the same path in
+your repository, or merge its `shellcheck.reenable` list into your existing
+config. Arbitre explicitly excludes seven codes even with `--enable=all`.
+The file restores checks for missing sourced files, single-iteration loops
+and constant conditions. SC2153 and SC2154 stay off because ShellCheck cannot
+see variables supplied by Actions. Pass expressions through `env:` to avoid
+constant conditions from the placeholders Arbitre uses for expressions.
 
 arbitre's online checks run only in CI, under the hk profile `ci`. There
 `arbitre-online` replaces `arbitre` and adds `--online`, which asks GitHub
