@@ -438,6 +438,12 @@ Keep arbitrary settings in argv. Test both the shared default and an override
 through check, fix and every probe. Keep small Python projects on the shared
 strict Ruff group even if they have only one script.
 
+Follow [Configuration Defaults](#configuration-defaults) for files and CLI
+flags alike. Before adding an option, check what the pinned tool does with
+that option omitted, including inherited presets. Omit redundant options even
+when documenting the intended style. Keep a reset only when it changes the
+effective setting and explain which earlier value it overrides.
+
 Use each formatter's default for layout, including indentation, wrapping,
 quotes and spacing. Different tools may produce different styles. When a tool
 preserves mixed input, choose one consistent style for that tool. Change a

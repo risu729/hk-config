@@ -148,10 +148,11 @@ policy. Both keep strict lint and skip YAML locks.
 For Markdown, pick `rumdl` and replace that group with
 `helpers.markdown(helpers.prose, List())` for reflow at the default width, or
 use `helpers.strictMarkdown` for all rules and strict trailing spaces. Use
-`helpers.technicalMarkdown` to also allow sentence-case headings and keep code
-and tables intact. Append inline TOML settings to the first list and put
-excluded paths in the second. The same arguments reach lint, format, their
-probes and fixes. Leave the group unchanged for native configuration discovery.
+`helpers.technicalMarkdown` to also allow sentence-case headings and exclude
+code blocks from MD013. MD013 already excludes tables by default. Append inline
+TOML settings to the first list and put excluded paths in the second. The same
+arguments reach lint, format, their probes and fixes. Leave the group unchanged
+for native configuration discovery.
 
 Pick `ruff` for strict Python checks and native formatting without a config
 file. To change the default, replace the group in your picks.

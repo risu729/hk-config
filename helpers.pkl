@@ -161,10 +161,10 @@ strictMarkdown: List<String> =
     "MD013.reflow = true",
   )
 
-/// Keep sentence-case headings and avoid wrapping code or tables.
+/// Keep sentence-case headings and code blocks intact. Tables already use this policy by default.
 technicalMarkdown: List<String> =
   strictMarkdown
-    + List("MD013.code-blocks = false", "MD013.tables = false", "MD063.enabled = false")
+    + List("MD013.code-blocks = false", "MD063.enabled = false")
 
 /// Exclude paths at selection time, including in fix mode. Use the same options
 /// for every check, probe and fix. Isolate the run from personal configuration.
