@@ -3,10 +3,11 @@ amends "../presets.pkl"
 
 import "../helpers.pkl"
 
-// Upstream owns builtin coverage; test only the steps whose policy differs here: the stricter
+// Exercise the steps whose policy differs here: the stricter
 // arbitre policy, pkl-format without the builtin's `sh -c` script, strict ryl without its diff
 // probe, the custom mise lockfile check, the repository, Renovate and mise policies, shellcheck with its optional
-// checks, golangci-lint configuration validation, and betterleaks 2 until hk 2.18.
+// checks and golangci-lint configuration validation. Keep the betterleaks regression for paths
+// that look like flags, now covered by the builtin tests.
 local picked =
   helpers.pick(new Listing {
     "golangci-lint-config"
