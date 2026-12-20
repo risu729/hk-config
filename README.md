@@ -10,6 +10,22 @@ when needed.
 
 See [AGENTS.md](AGENTS.md) for how to extend the catalog.
 
+## Auditing mise tools in GitHub Actions
+
+The [audit action](.github/actions/mise-audit/action.yml) runs separately
+from hk. A local commit does not need OSV access. Follow the
+[example workflow](.github/workflows/mise-audit.yml) and use
+`risu729/hk-config/.github/actions/mise-audit@<release>` in other repositories.
+Pin the release with `gh actions-lock`. Pass `monorepo: 'true'` for a mise
+monorepo with explicit config roots.
+
+The caller checks out the project, installs mise without project tools and
+uploads `${{ runner.temp }}/mise-audit.sarif` on success. Use a Linux runner
+with Bash and jq. The caller owns the mise version and the code scanning
+permission. The action warns with advisory IDs and fails on incomplete scans.
+Keep the upload conditional on success so an incomplete report cannot close
+alerts. See [mise audit](https://mise.jdx.dev/cli/audit.html).
+
 ## Usage
 
 Use the latest hk. Replace `<version>` with an hk-config release tag or commit.
