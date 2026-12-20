@@ -57,6 +57,9 @@ facts {
       spec.command.argv.contains(#"lint.allowed-confusables=["（","）"]"#)
       spec.command.argv.contains("92")
     }
+    !catalog["ruff"].steps["ruff"].tests.isEmpty
+    custom["ruff"].tests.isEmpty
+    py["ruff"].tests.isEmpty
     custom["ruff"].check_diff == null
     !custom["ruff"].check_after_diff
     for (spec in List(custom["ruff-format"].check_diff, custom["ruff-format"].fix)) {

@@ -306,7 +306,19 @@ function ruffWith(options: RuffOptions): Config.Group =
               }
           check_after_diff = probe && lint.check_after_diff
           fix = fileFlags(lint.fix, checkFlags)
-          tests = if (options.discover) lint.tests else isolatedRuffTests(lint)
+          // The builtin lint fixtures expect F401 and a working diff probe.
+          // A custom selector or arbitrary flags can invalidate both assumptions.
+          tests =
+            if (
+              !options.flags.isEmpty
+                || !options.lintFlags.isEmpty
+                || options.select != (new RuffOptions {}).select
+            )
+              new Mapping {}
+            else if (options.discover)
+              lint.tests
+            else
+              isolatedRuffTests(lint)
         }
         ["ruff-format"] = new Config.Step {
           types = fmt.types

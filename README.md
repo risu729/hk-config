@@ -121,12 +121,13 @@ modules through a TLS stack that trusts only pkl's bundled roots and
 no network.
 
 The `ryl` steps pass the [shared policy](.ryl.toml) to lint, diff and format
-through `--config-data`. Remove identical consumer copies when updating the
-pin. Use hk to apply this policy. A direct ryl invocation without flags uses
-its own configuration discovery. Use `helpers.yamlWith(helpers.yamlFlags +
-List("--disable", "rule-id"))` for a specific exception, or pass
-`List("--config-file", ".ryl.toml")` instead of the shared flags to replace
-the policy. Both keep strict lint and skip YAML locks.
+through `--config-data`. Remove identical consumer copies when updating the pin.
+Use hk to apply this policy. A direct ryl invocation without flags uses its own
+configuration discovery. Use
+`helpers.yamlWith(helpers.yamlFlags + List("--disable", "rule-id"))` for a lint
+exception that keeps the shared formatting. Pass
+`List("--config-file", ".ryl.toml")` instead of the shared flags to replace the
+policy. Both keep strict lint and skip YAML locks.
 
 For Markdown, pick `rumdl` and replace that group with
 `helpers.markdown(helpers.prose, List())` for reflow at the default width, or
