@@ -4,11 +4,4 @@ amends "../../presets.pkl"
 
 import "../../helpers.pkl"
 
-steps =
-  helpers.pick(new Listing {
-    "golangci-lint"
-    "golangci-lint-format"
-    "mise-fmt"
-    "tombi-format"
-    "oxfmt"
-  })
+steps = helpers.pick(new Listing { "mise-fmt"; "tombi-format"; "oxfmt" })

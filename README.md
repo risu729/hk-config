@@ -97,7 +97,6 @@ steps = (helpers.pick(new Listing { "rumdl" })) {
 | --- | --- |
 | `github-actions` | `arbitre`, `arbitre-online`, `gh-actions-lock` |
 | `shell` | `shfmt`, `shellcheck` |
-| `go` | `golangci-lint`, `golangci-lint-format`, `golangci-lint-config` |
 | `rust` | `clippy`, `rustfmt`, `cargo-deny` |
 | `tombi` | `tombi`, `tombi-format` |
 | `rumdl` | `rumdl`, `rumdl-format` |
@@ -147,8 +146,6 @@ All pickable step keys and the **mise tools** to install for each
 | `gh-actions-lock` | `gh-actions-lock` |
 | `shfmt` | `shfmt` |
 | `shellcheck` | `shellcheck` |
-| `golangci-lint` | `go`, `golangci-lint` v2 |
-| `golangci-lint-format` | `golangci-lint` v2 |
 | `golangci-lint-config` | `golangci-lint` v2 |
 | `clippy` | `cargo` |
 | `rustfmt` | `cargo` |
@@ -271,16 +268,11 @@ workflows the lockfile already lists.
 
 ### Repo-specific overrides
 
-Pick shared steps here. If a language or tool is missing, add it to this catalog
-first, even for a single consumer.
-[Start from hk's builtins](AGENTS.md#design-conventions) and keep them intact
-when stricter rules fit the tool's own configuration. Reserve local overrides
-for how the repository builds or selects its inputs.
-
-For example, the `go` group lints Go modules, formats selected files and checks
-the root golangci-lint configuration. Select formatters such as gofumpt and
-goimports in that configuration. Pick individual steps for layouts that
-assemble their Go module during the build.
+Pick existing catalog steps first. For a missing step, use the hk builtin
+directly if it fits, including when the tool's configuration supplies stricter
+rules. Avoid adding a catalog alias for an unchanged builtin.
+[Contribute reusable behavior](AGENTS.md#design-conventions) here even for the
+first consumer. Keep repository-specific preparation and inputs local.
 
 ```pkl
 amends "https://raw.githubusercontent.com/risu729/hk-config/<version>/presets.pkl"
@@ -297,12 +289,22 @@ steps = (helpers.pick(new Listing {
 }
 ```
 
-For repository-specific integration outside the catalog, use
-`helpers.builtins()` rather than importing hk's `Builtins.pkl` yourself. hk
-2.15.0 and later reject a step built from a different hk release than the
-preset's `Config` ("Expected value of type `Step|Group`, but got type
-`Config#Step`"). `helpers.builtins()` matches it as long as `presets.pkl` and
-`helpers.pkl` are imported at the same version.
+For a builtin outside the catalog, use `helpers.builtins()` rather than
+importing hk's `Builtins.pkl` yourself. hk 2.15.0 and later reject a step built
+from a different hk release than the preset's `Config` ("Expected value of type
+`Step|Group`, but got type `Config#Step`"). `helpers.builtins()` matches it as
+long as `presets.pkl` and `helpers.pkl` are imported at the same version.
+
+For a Go module, install Go and golangci-lint v2. Select strict linters and
+formatters such as gofumpt and goimports in the tool's root configuration.
+The shared step verifies its schema even when only the configuration changes:
+
+```pkl
+steps = (helpers.pick(new Listing { "golangci-lint-config" })) {
+  ["golangci-lint"] = helpers.builtins().golangci_lint
+  ["golangci-lint-format"] = helpers.builtins().golangci_lint_fmt
+}
+```
 
 `hk-validate` runs `hk validate --deny-warnings`, so configuration warnings fail
 the step. It watches `hk.pkl`, `hk.local.pkl`, `.config/hk.pkl`, and

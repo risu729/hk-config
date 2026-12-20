@@ -34,10 +34,14 @@ correctness.
   carries tests. Define a new step only when reuse cannot express the required
   behavior, and reuse applicable parts of the builtin even then.
 
-- **Share language tooling from the first consumer.** Add reusable checks and
-  formatters to this catalog. Aim for the strictest practical settings, test
-  them on real inputs and document narrow exceptions. Leave repository-specific
-  inputs, build preparation and integration tests with the consumer.
+- **Share behavior, avoid aliases.** When a missing step is already available
+  unchanged from hk, use `helpers.builtins()` in the consumer. Do not add a
+  catalog entry just to re-export it. This includes a tool made stricter
+  entirely through its own configuration. Keep existing pick keys compatible.
+  Add reusable changes to step behavior and missing language checks here from
+  the first consumer. Aim for the strictest practical settings, test them on
+  real inputs and document narrow exceptions. Keep repository-specific build
+  preparation and integration tests in the consumer.
 
 - **Keep necessary README.md instructions accurate** — update existing tables,
   profiles, or consumer instructions when a catalog change makes them
