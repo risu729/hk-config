@@ -27,8 +27,10 @@ that needs judgment. Leave `hygiene` for upstream utilities.
   the intended one. The preset repository itself follows its own default
   branch to exercise changes without waiting for its next release.
 - Install each tool with its checks by default. Renovate is expensive to
-  install, so only the preset repository picks the full `renovate` group
-  including strict validation. Other consumers use Bun for the policy checks.
+  install, so a preset pin with simple overrides needs only the Bun policy
+  check. Pick the full `renovate` group for the preset itself and for complex
+  configurations such as several custom managers or interacting rules.
+  It includes the policy check and `renovate-config-validator --strict`.
 
 ## Consequences
 
