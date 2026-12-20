@@ -34,7 +34,8 @@ jobs:
         uses: jdx/mise-action@v5.6.2
         with:
           version: 2026.12.12
-          cache: false  # Release tools must not restore a potentially poisoned cache.
+          # Avoid restoring a potentially poisoned cache during release.
+          cache: false
 
       - name: Release
         env:

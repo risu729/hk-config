@@ -6,14 +6,13 @@ name: CodeQL
       - main
   schedule:
     - cron: '53 3 * * 2'
-# A newer PR push cancels the older analysis; every main push and scheduled run finishes, so
-# each main commit keeps its own result.
+# Only PR pushes cancel older runs. Main pushes and scheduled runs finish.
 concurrency:
   group: codeql-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions: {}
-# Advanced setup turns dependency caching off and the init step turns TRAP caching off,
-# so CodeQL needs no Actions cache.
+# Advanced setup disables dependency caching. The init step disables TRAP
+# caching, so CodeQL needs no Actions cache.
 cache-mode: none
 jobs:
   analyze:
