@@ -930,7 +930,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       ["repository"] = repository
       ["renovate"] = renovate
       ["hygiene"] = hygiene
-      // Keep the existing pick key for consumers. hk 2.18 supports betterleaks 2 directly.
+      // Keep the existing pick key for consumers.
       ["betterleaks"] = Builtins.betterleaks
       ["tsc"] = Builtins.tsc
       ["hk-validate"] = hkValidate
