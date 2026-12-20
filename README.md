@@ -5,7 +5,8 @@ projects.
 
 Design goal: **strict linters** (warnings as errors, stale suppressions
 reported, pedantic modes where available) with **opt-in** step selection. hk
-selects files; each tool enforces quality via CLI flags and its own config file.
+selects files. Tools enforce rules through CLI flags and configuration files
+when needed.
 
 See [AGENTS.md](AGENTS.md) for how to extend the catalog.
 
@@ -146,6 +147,7 @@ All pickable step keys and the **mise tools** to install for each
 | `gh-actions-lock` | `gh-actions-lock` |
 | `shfmt` | `shfmt` |
 | `shellcheck` | `shellcheck` |
+| `golangci-lint-config` | `golangci-lint` v2 |
 | `clippy` | `cargo` |
 | `rustfmt` | `cargo` |
 | `cargo-deny` | `cargo-deny` |
@@ -267,6 +269,13 @@ workflows the lockfile already lists.
 
 ### Repo-specific overrides
 
+Pick existing catalog steps first. Use an uncatalogued hk builtin directly when
+it fits. If extra flags cover all required rules,
+[share the flags in hk-config](AGENTS.md#shared-linter-settings) instead of
+creating a configuration file in each repository.
+[Contribute reusable behavior](AGENTS.md#design-conventions) here even for the
+first consumer. Keep repository-specific preparation and inputs local.
+
 ```pkl
 amends "https://raw.githubusercontent.com/risu729/hk-config/<version>/presets.pkl"
 import "https://raw.githubusercontent.com/risu729/hk-config/<version>/helpers.pkl"
@@ -286,11 +295,17 @@ For a builtin outside the catalog, use `helpers.builtins()` rather than
 importing hk's `Builtins.pkl` yourself. hk 2.15.0 and later reject a step built
 from a different hk release than the preset's `Config` ("Expected value of type
 `Step|Group`, but got type `Config#Step`"). `helpers.builtins()` matches it as
-long as `presets.pkl` and `helpers.pkl` are imported at the same version:
+long as `presets.pkl` and `helpers.pkl` are imported at the same version.
+
+For example, a Go module may need per-linter settings such as requiring an
+explanation for every `nolint` directive. With Go and golangci-lint v2
+installed, use the builtins for linting and formatting and the shared step to
+verify the root configuration even when only that file changes:
 
 ```pkl
-steps = (helpers.pick(new Listing { "ryl" })) {
-  ["terraform-lint"] = helpers.builtins().tf_lint
+steps = (helpers.pick(new Listing { "golangci-lint-config" })) {
+  ["golangci-lint"] = helpers.builtins().golangci_lint
+  ["golangci-lint-format"] = helpers.builtins().golangci_lint_fmt
 }
 ```
 
