@@ -930,44 +930,8 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       ["repository"] = repository
       ["renovate"] = renovate
       ["hygiene"] = hygiene
-      // hk 2.17's builtin runs betterleaks 1 (`dir`, `--verbose`), which betterleaks 2 rejects.
-      // Same argv as hk 2.18's builtin for betterleaks 2 (jdx/hk#2089); drop this override
-      // once the preset moves to hk 2.18. v2 scans its paths one after another, so batch them.
-      // Only the default files scan is supported until then: `scan` is ignored.
-      ["betterleaks"] = (Builtins.betterleaks) {
-        batch = true
-        batch_min_files = 200
-        check = new Config.CommandSpec {
-          command = new Config.Command {
-            // betterleaks 2 logs a line for every path at the default log level.
-            argv =
-              List(
-                "betterleaks",
-                "fs",
-                "--log-level=warn",
-                "--redact",
-                "--no-banner",
-                "--",
-                "{{files}}",
-              )
-          }
-          effect = "read"
-        }
-        tests {
-          // `--` keeps a path that looks like a flag from being parsed as one.
-          ["check file named like a flag"] = new Config.StepTest {
-            files = List("--validate")
-            // Write the file in a temporary directory, not in the repository.
-            tmpdir = true
-            write {
-              // A fake GitHub PAT, split so secret scanners do not flag this file.
-              ["--validate"] =
-                "token = \"ghp_" + "qOomCIZBWchHR4v5FPp9UiQRS9CyigrCkXXuIJQPfe63f12a\""
-            }
-            expect { code = 1 }
-          }
-        }
-      }
+      // Keep the existing pick key for consumers.
+      ["betterleaks"] = Builtins.betterleaks
       ["tsc"] = Builtins.tsc
       ["hk-validate"] = hkValidate
       ["pkl"] = pklGroup
