@@ -17,7 +17,8 @@ function builtins(): Builtins = Builtins
 
 /// Build oxfmt with exclude-blacklist narrowing (see `oxfmtExcludesForPick`).
 function oxfmtStep(excludes: List<String>): Config.Step = (Builtins.oxfmt) {
-  exclude = excludes
+  // mise checks the digest of generated dependency manifests.
+  exclude = excludes + List(".mise/locks/**")
 }
 
 /// Auto-exclude paths from oxfmt when conflicting formatters are picked (formatters only).
@@ -50,6 +51,200 @@ function oxfmtExcludesForPick(names: Listing<String>): List<String> =
         else
           List()
       )
+
+/// Keep the builtin's command, switches and effects. Insert each argument before
+/// the file placeholder so hk passes inline data as one argument, even on Windows.
+local function fileFlags(spec: Config.CommandSpec, flags: List<String>): Config.CommandSpec =
+  let (args = spec.command.argv)
+    if (args.last != "{{files}}")
+      throw("Expected a trailing files placeholder")
+    else
+      (spec) {
+        command {
+          argv = args.take(args.length - 1) + flags + List(args.last)
+        }
+      }
+
+// ryl accepts inline TOML for both check and format. Resolve it relative to
+// this module so one pinned policy also covers subdirectories and hooks.
+local yamlFlags = List("--config-data", read(".ryl.toml").text)
+
+/// Share formatting policy while leaving per-document exceptions in the consumer.
+/// Use rumdl >= 0.3.4 with repeatable inline --config options.
+prose: List<String> =
+  List(
+    "MD013.line-length = 88",
+    "MD013.code-blocks = false",
+    "MD013.reflow = true",
+  )
+
+strictMarkdown: List<String> =
+  List(
+    #"global.extend-enable = ["ALL"]"#,
+    "MD009.strict = true",
+    "MD013.reflow = true",
+  )
+
+/// Keep sentence-case headings and avoid wrapping code or tables.
+technicalMarkdown: List<String> =
+  strictMarkdown
+    + List("MD013.code-blocks = false", "MD013.tables = false", "MD063.enabled = false")
+
+/// Exclude paths at selection time, including in fix mode. Use the same options
+/// for every check, probe and fix. Isolate the run from personal configuration.
+function markdown(settings: List<String>, excludes: List<String>): Config.Group =
+  let (
+    flags = settings.fold(List("--no-config"), (args, setting) -> args + List("--config", setting))
+  )
+  let (lint = Builtins.rumdl)
+  let (fmt = Builtins.rumdl_format)
+    new Config.Group {
+      steps {
+        ["rumdl"] = new Config.Step {
+          glob = lint.glob
+          exclude = excludes
+          diagnostic_format = lint.diagnostic_format
+          check = fileFlags(lint.check, flags)
+          check_diff = fileFlags(lint.check_diff, flags)
+          check_after_diff = lint.check_after_diff
+          fix = fileFlags(lint.fix, flags)
+          tests = lint.tests
+        }
+        ["rumdl-format"] = new Config.Step {
+          glob = fmt.glob
+          exclude = excludes
+          check_diff = fileFlags(fmt.check_diff, flags)
+          fix = fileFlags(fmt.fix, flags)
+          tests = fmt.tests
+        }
+      }
+    }
+
+/// Keep a single list of Oxlint options for checking and fixing. Use argv for
+/// plugin choices and per-rule exceptions, including names with slashes.
+function oxlintWith(flags: List<String>): Config.Step =
+  let (source = Builtins.ox_lint)
+  // Fail on stale suppressions and keep the builtin SARIF diagnostics.
+  let (args = List("--report-unused-disable-directives-severity", "error") + flags)
+    new Config.Step {
+      glob = source.glob
+      diagnostic_format = source.diagnostic_format
+      check = fileFlags(source.check, args)
+      fix = fileFlags(source.fix, args)
+      tests = source.tests
+    }
+
+workerLint: List<String> =
+  List("--import-plugin", "--promise-plugin", "-D", "correctness", "-D", "suspicious", "-D", "perf")
+
+/// Keep Rust source indented with tabs, including the file-list probe.
+local rustfmtWithTabs = new Config.Step {
+  local source = Builtins.cargo_fmt
+  glob = source.glob
+  workspace_indicator = source.workspace_indicator
+  diagnostic_format = source.diagnostic_format
+  check = (source.check) { command = source.check.command + " -- --config hard_tabs=true" }
+  check_list_files = (source.check_list_files) {
+    command = source.check_list_files.command + " --config hard_tabs=true"
+  }
+  fix = (source.fix) { command = source.fix.command + " -- --config hard_tabs=true" }
+  tests = source.tests
+}
+
+/// Keep the checked-in provider locks intact during automatic initialization.
+local tofuValidate = new Config.Step {
+  local source = Builtins.tofu_validate
+  glob = source.glob
+  exclude = source.exclude
+  shell = source.shell
+  check = source.check
+  env { ["TF_CLI_ARGS_init"] = "-lockfile=readonly" }
+  tests = source.tests
+}
+
+/// OpenTofu versions are pinned by mise. Skip only Terraform's version
+/// requirement. An explicit empty config isolates the run from ~/.tflint.hcl.
+local tofuLint = new Config.Step {
+  local source = Builtins.tf_lint
+  local cli = "tflint --config=/dev/null --disable-rule=terraform_required_version --chdir="
+  glob = source.glob
+  exclude = source.exclude
+  check = (source.check) { command = source.check.command.replaceAll("tflint --chdir=", cli) }
+  fix = (source.fix) { command = source.fix.command.replaceAll("tflint --chdir=", cli) }
+  tests = source.tests
+}
+
+/// Both the probe and actual check need Bash semantics for files without a shebang.
+function bashShellcheck(step: Config.Step): Config.Step = (step) {
+  check = step.check.replaceFirst("shellcheck ", "shellcheck --norc --shell=bash ")
+  check_diff = step.check_diff.replaceFirst("shellcheck ", "shellcheck --norc --shell=bash ")
+}
+
+// The isolated steps ignore ruff.toml, including its file exclusions.
+// Consumers scope the files through hk instead.
+local function isolatedRuffTests(step: Config.Step): Mapping<String, Config.StepTest> = new {
+  for (name, test in step.tests) {
+    when (!name.endsWith("respects config exclude")) {
+      [name] = test
+    }
+  }
+}
+
+/// Keep both commands in the builtin's compound diff probe on the same
+/// Python target as check and fix. Reject arbitrary shell text in the target.
+function ruffFor(
+  target: String(matches(Regex("^py3[0-9]+$"))),
+  select: String(matches(Regex("^[A-Z0-9,]*$"))),
+): Config.Group =
+  let (lint = Builtins.ruff)
+  let (fmt = Builtins.ruff_format)
+  let (flags = List("--isolated", "--target-version", target))
+  let (checkFlags = if (select.isEmpty) flags else flags + List("--select", select))
+    new Config.Group {
+      steps {
+        ["ruff"] = new Config.Step {
+          types = lint.types
+          diagnostic_format = lint.diagnostic_format
+          check = fileFlags(lint.check, checkFlags)
+          check_diff = (lint.check_diff) {
+            command =
+              lint.check_diff.command.replaceAll(
+                "ruff check ",
+                "ruff check \(checkFlags.join(" ")) ",
+              )
+          }
+          check_after_diff = lint.check_after_diff
+          fix = fileFlags(lint.fix, checkFlags)
+          tests = isolatedRuffTests(lint)
+        }
+        ["ruff-format"] = new Config.Step {
+          types = fmt.types
+          check_diff = fileFlags(fmt.check_diff, flags)
+          fix = fileFlags(fmt.fix, flags)
+          tests = isolatedRuffTests(fmt)
+        }
+      }
+    }
+
+/// The pre-commit hook runs hk directly. Generate ignored Worker types even
+/// then. Pick tsc last so both steps belong to the same run group.
+function withWorkerTypes(picked: Mapping, task: "types" | "worker:generate-types"): Mapping =
+  let (compiler = picked["tsc"])
+  let (name = if (task == "types") "types" else "worker-types")
+  let (deps = compiler.depends)
+    if (picked.containsKey(name))
+      throw("Step already exists: " + name)
+    else
+      (picked) {
+        [name] = new Config.Step {
+          glob = compiler.glob
+          check = "mise run \(task)"
+          hide = true
+        }
+        ["tsc"] = (compiler) {
+          depends = (if (deps is String) List(deps) else deps) + List(name)
+        }
+      }
 
 /// All shared steps and groups. Keys are top-level pick() names.
 function lintSteps(): Mapping<String, Config.Step | Config.Group> =
@@ -320,7 +515,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
             cargo clippy --manifest-path {{workspace_indicator}} --all-targets -- --deny warnings
             """#
         }
-        ["rustfmt"] = Builtins.cargo_fmt
+        ["rustfmt"] = rustfmtWithTabs
         ["cargo-deny"] = Builtins.cargo_deny
       }
     }
@@ -826,49 +1021,37 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
     }
   )
   let (
-    // An over-long line: `line-length` has no fix.
-    longLine = "---\nfoo: \(IntSeq(1, 30).toList().join(" "))\n"
-  )
-  let (
     rylGroup = new Config.Group {
       steps {
-        ["ryl"] = (Builtins.ryl) {
-          // `--strict`: warning-level findings fail too; plain `ryl check` exits 0 on them.
-          check = new Config.CommandSpec {
-            command = new Config.Command { argv = List("ryl", "check", "--strict", "{{files}}") }
-            effect = "read"
-          }
-          // `ryl check --diff` ignores strict and exits 0 when it changes nothing, so in fix
-          // mode hk would skip the step for a file whose only findings are unfixable (e.g. a
-          // long line). `ryl check --list-files` lists every linted file and exits 0, not the
-          // files that need fixes. Without both, `fix` runs and fails on what it leaves.
-          check_diff = null
-          check_list_files = null
-          check_after_diff = false
-          fix = new Config.CommandSpec {
-            command = new Config.Command {
-              argv = List("ryl", "check", "--strict", "--fix", "{{files}}")
-            }
-            effect = "write"
-          }
-          // `types = yaml` matches lockfiles; no built-in ignore
+        ["ryl"] = new Config.Step {
+          types = Builtins.ryl.types
           exclude = yamlLockExcludes
-          tests = new Mapping {
-            for (name, test in Builtins.ryl.tests) {
-              // This step has no `check_diff`.
-              when (test.run != "diff") {
-                [name] = test
-              }
+          // The shared policy makes warnings fatal. The builtin diff and list
+          // probes can miss unfixable findings. Run the strict fixer directly.
+          check = fileFlags(Builtins.ryl.check, yamlFlags + List("--strict"))
+          fix = fileFlags(Builtins.ryl.fix, yamlFlags + List("--strict"))
+          tests {
+            local const good = "foo: 0\n"
+            local const bad = "---\nfoo: 0\n"
+            ["check good file"] = new Config.StepTest {
+              tmpdir = true
+              write { ["test.yaml"] = good }
             }
-            // The builtin test config reports a missing `---` as a warning.
-            ["check fails on a warning"] = (Builtins.ryl.tests["check good file"]) {
-              write { ["test.yaml"] = "foo: 0\n" }
-              expect {
-                code = 2
-                files { ["test.yaml"] = "foo: 0\n" }
-              }
+            ["check rejects a document marker"] = new Config.StepTest {
+              tmpdir = true
+              write { ["test.yaml"] = bad }
+              expect { code = 1 }
             }
-            ["fix fails on a finding it cannot fix"] = (Builtins.ryl.tests["fix good file"]) {
+            ["fix removes a document marker"] = new Config.StepTest {
+              tmpdir = true
+              run = "fix"
+              write { ["test.yaml"] = bad }
+              expect { files { ["test.yaml"] = good } }
+            }
+            ["fix fails on a finding it cannot fix"] = new Config.StepTest {
+              local const longLine = "foo: \(IntSeq(1, 40).toList().join(" "))\n"
+              tmpdir = true
+              run = "fix"
               write { ["test.yaml"] = longLine }
               expect {
                 code = 1
@@ -877,9 +1060,38 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
             }
           }
         }
-        ["ryl-format"] = (Builtins.ryl_format) {
-          // same lockfile exclude as ryl (see above)
+        ["ryl-format"] = new Config.Step {
+          local source = Builtins.ryl_format
+          types = source.types
           exclude = yamlLockExcludes
+          check = fileFlags(source.check, yamlFlags)
+          check_diff = fileFlags(source.check_diff, yamlFlags)
+          fix = fileFlags(source.fix, yamlFlags)
+          tests {
+            local const before = "foo: { bar: 0 }\n"
+            local const after = "foo:\n  bar: 0\n"
+            for (mode in List("check", "fix", "diff")) {
+              ["\(mode) flow mapping"] = new Config.StepTest {
+                tmpdir = true
+                run = mode
+                files = List("test.yaml")
+                write { ["test.yaml"] = before }
+                expect {
+                  code = if (mode == "check") 1 else 0
+                  files { ["test.yaml"] = if (mode == "check") before else after }
+                }
+              }
+            }
+            for (mode in List("check", "fix")) {
+              ["\(mode) block mapping"] = new Config.StepTest {
+                tmpdir = true
+                run = mode
+                files = List("test.yaml")
+                write { ["test.yaml"] = after }
+                expect { files { ["test.yaml"] = after } }
+              }
+            }
+          }
         }
       }
     }
@@ -905,16 +1117,10 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
           }
         }
       }
+      ["tofu-validate"] = tofuValidate
+      ["tofu-lint"] = tofuLint
       ["rust"] = rust
-      ["oxlint"] = (Builtins.ox_lint) {
-        // Builtin `--deny-warnings`; also fail on stale `oxlint-ignore` directives.
-        // Oxlint does not lint CSS/HTML — see https://oxc.rs/docs/guide/usage/linter.html
-        // `--format=sarif` keeps the builtin's SARIF output, which its `diagnostic_format` parses.
-        check =
-          "oxlint --deny-warnings --report-unused-disable-directives-severity error --format=sarif {{ files }}"
-        fix =
-          "oxlint --deny-warnings --report-unused-disable-directives-severity error --fix {{ files }}"
-      }
+      ["oxlint"] = oxlintWith(List())
       ["oxfmt"] = oxfmtStep(List())
       ["tombi"] = tombi
       ["rumdl"] = rumdl

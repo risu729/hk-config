@@ -5,7 +5,8 @@ projects.
 
 Design goal: **strict linters** (warnings as errors, stale suppressions
 reported, pedantic modes where available) with **opt-in** step selection. hk
-selects files; each tool enforces quality via CLI flags and its own config file.
+selects files. Tools enforce rules through CLI flags and configuration files
+when needed.
 
 See [AGENTS.md](AGENTS.md) for how to extend the catalog.
 
@@ -119,8 +120,28 @@ modules through a TLS stack that trusts only pkl's bundled roots and
 `~/.pkl/cacerts` (risu, 2026-12-19). `pkl-format` still formats them; it needs
 no network.
 
-The `ryl` steps read the consumer's `.ryl.toml`. Copy this repository's
-[`.ryl.toml`](.ryl.toml) unchanged; it is strict and explains each exception.
+The `ryl` steps pass the [shared policy](.ryl.toml) to lint, diff and format
+through `--config-data`. Remove identical consumer copies when updating the
+pin. Use hk to apply this policy. A direct ryl invocation without flags uses
+its own configuration discovery.
+
+For Markdown, pick `rumdl` and replace that group with
+`helpers.markdown(helpers.prose, List())` for 88-column reflow, or use
+`helpers.strictMarkdown` for all rules and strict trailing spaces. Use
+`helpers.technicalMarkdown` to also allow sentence-case headings and keep code
+and tables intact. Append
+inline TOML settings to the first list and put excluded paths in the second.
+The same arguments reach lint, format, their probes and fixes. Leave the
+group unchanged for native configuration discovery.
+
+Use `helpers.oxlintWith(flags)` for plugin and rule flags and
+`helpers.ruffFor("py310", "")` to select a Python target. Pick `tsc` last and
+pass the picks and the mise task name to `helpers.withWorkerTypes` when
+the compiler needs generated Worker types in pre-commit too.
+
+The Rust group uses hard tabs in all rustfmt modes. For Bash-only repositories,
+apply `helpers.bashShellcheck` to the catalog's ShellCheck step. It sets the
+dialect on both the check and diff probe.
 
 The `tombi` steps read the consumer's `tombi.toml`. Extend this repository's
 [`tombi.toml`](tombi.toml) at the same release as `presets.pkl` (tombi ≥
@@ -146,6 +167,8 @@ All pickable step keys and the **mise tools** to install for each
 | `gh-actions-lock` | `gh-actions-lock` |
 | `shfmt` | `shfmt` |
 | `shellcheck` | `shellcheck` |
+| `tofu-validate` | `opentofu` (read-only provider lock) |
+| `tofu-lint` | `tflint` (OpenTofu on POSIX) |
 | `golangci-lint-config` | `golangci-lint` v2 |
 | `clippy` | `cargo` |
 | `rustfmt` | `cargo` |
@@ -268,9 +291,10 @@ workflows the lockfile already lists.
 
 ### Repo-specific overrides
 
-Pick existing catalog steps first. For a missing step, use the hk builtin
-directly if it fits, including when the tool's configuration supplies stricter
-rules. Avoid adding a catalog alias for an unchanged builtin.
+Pick existing catalog steps first. Use an uncatalogued hk builtin directly when
+it fits. If extra flags cover all required rules,
+[share the flags in hk-config](AGENTS.md#shared-linter-settings) instead of
+creating a configuration file in each repository.
 [Contribute reusable behavior](AGENTS.md#design-conventions) here even for the
 first consumer. Keep repository-specific preparation and inputs local.
 
@@ -295,9 +319,10 @@ from a different hk release than the preset's `Config` ("Expected value of type
 `Step|Group`, but got type `Config#Step`"). `helpers.builtins()` matches it as
 long as `presets.pkl` and `helpers.pkl` are imported at the same version.
 
-For a Go module, install Go and golangci-lint v2. Select strict linters and
-formatters such as gofumpt and goimports in the tool's root configuration.
-The shared step verifies its schema even when only the configuration changes:
+For example, a Go module may need per-linter settings such as requiring an
+explanation for every `nolint` directive. With Go and golangci-lint v2
+installed, use the builtins for linting and formatting and the shared step to
+verify the root configuration even when only that file changes:
 
 ```pkl
 steps = (helpers.pick(new Listing { "golangci-lint-config" })) {

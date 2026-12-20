@@ -1,6 +1,6 @@
 # ref: https://ryl-docs.pages.dev/config-presets/
 # Strict: every rule and every opt-in option is on, and warnings fail (`[lint] strict`).
-# Each exception below says why. Keep this file identical across risu729 repos.
+# Each exception below says why. hk-config passes this policy to both ryl commands.
 
 indent-width = 2
 # Not 80: an action pin (`uses: owner/repo@<40-char SHA> # vX.Y.Z`) cannot be wrapped and
