@@ -65,10 +65,6 @@ correctness.
   lockfiles; use hk `exclude` only where the tool's match is broader than what
   you want checked.
 
-- **Align hk `exclude` with tool config** — if the linter's config ignores paths
-  but hk still selects them (wide `glob`/`types`), add the same paths on the
-  step `exclude` so hk does not spawn the tool on files it would skip anyway.
-
 - **Fix file selection, not CLI silence** — do not add flags whose only job is
   to suppress "no files matched" or similar noise from mis-scoped globs; narrow
   `glob`/`types`/`exclude` instead.
@@ -409,6 +405,22 @@ per tree is enough for most repos. Amend in consumer `hk.pkl` when you need
 typecheck), or extra `glob` entries (`checkJs`, `.astro`, …). Install
 `npm:typescript` (e.g. `7.0.1-rc` for the native compiler) via mise for
 `hk install --mise`.
+
+## File selection
+
+- For commands that consume `{{files}}`, put path selection in the hk step.
+  Share exclusions in the preset when they apply to every consumer. Keep
+  repository-specific exceptions on the affected step. Reserve top-level
+  `exclude` for paths that every step, including secret scanning, must skip.
+- Do not mirror Git ignores in hk. Normal Git selection omits ignored
+  untracked files. Tracked or explicitly named paths may still be selected.
+- For commands that discover inputs themselves, hk controls when they run.
+  Configure the tool's project scope separately. Keep tool-side ignores when
+  another supported entry point such as an editor needs them. Document the
+  reason and check that a change containing only ignored paths cannot launch
+  a step with no usable input.
+- Test a normal file and an exception, including the exception alone. Check
+  the staged hook and all-file runs with no personal Git excludes.
 
 ## Shared linter settings
 
