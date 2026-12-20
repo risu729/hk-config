@@ -1,0 +1,34 @@
+name: Audit mise tools
+description: Report project tool advisories to GitHub code scanning.
+inputs:
+  monorepo:
+    description: Include every configured mise project root.
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Audit tool versions
+      shell: bash
+      env:
+        MONOREPO: ${{ inputs.monorepo }}
+      run: |-
+        args=(--no-global --format sarif)
+        case "${MONOREPO}" in
+          true) args+=(--monorepo) ;;
+          false) ;;
+          *) echo '::error::Expected monorepo to be true or false.'; exit 2 ;;
+        esac
+        report="${RUNNER_TEMP}/mise-audit.sarif"
+        status=0
+        mise audit "${args[@]}" > "${report}" || status=$?
+        # An incomplete scan must never close existing code scanning alerts.
+        [[ -s "${report}" ]] || exit 1
+        if (( status == 1 )); then
+          ids=$(jq -er '
+            [.runs[].results[].ruleId] | unique | join(", ")
+            | gsub("[^a-zA-Z0-9, -]"; "") | select(length > 0)
+          ' "${report}")
+          echo "::warning::Review mise tools in code scanning: ${ids}"
+        else
+          exit "${status}"
+        fi
