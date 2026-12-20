@@ -10,6 +10,7 @@ import "../helpers.pkl"
 local picked =
   helpers.pick(new Listing {
     "golangci-lint-config"
+    "ryl-format"
     "arbitre"
     "pkl-format"
     "mise-lock"

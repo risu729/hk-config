@@ -24,7 +24,8 @@ config as the linter and warns when a lint option rejects its output. hk has
 - The rules are as strict as ryl allows: every rule (`ALL = "enable"`) and every
   opt-in check is on, and warnings fail (`[lint] strict = true`, and `--strict`
   in the step). The canonical config is [`.ryl.toml`](../../.ryl.toml);
-  consumers copy it unchanged, because ryl's TOML config has no `extends`.
+  hk passes it through `--config-data` from the pinned preset for every command.
+  This avoids copying the file even though ryl has no TOML `extends`.
 - Exceptions, each for a reason the YAML cannot fix:
   - `key-ordering` is off: alphabetical keys fight the semantic order of
     workflows, actions and compose files.
@@ -65,4 +66,4 @@ config as the linter and warns when a lint option rejects its output. hk has
   as failing checks.
 - A `.yamllint.yaml` with `ignore-from-file: .gitignore` left without a
   `.ryl.toml` makes ryl exit 2 on GitHub's `Icon[\r]` `.gitignore` pattern, so
-  the config swap and the hk-config bump land together.
+  remove obsolete yamllint configuration when adopting the preset.

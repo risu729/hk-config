@@ -23,10 +23,17 @@ local picked =
   )
 
 steps = (picked) {
-  // Native dependency sidecars belong to mise; formatters must not rewrite their digests.
-  ["oxfmt"] = (picked["oxfmt"]) {
-    exclude = picked["oxfmt"].exclude + List(".mise/locks/**/package.json")
-  }
+  ["rumdl"] =
+    helpers.markdown(
+      helpers.technicalMarkdown
+        + List(
+          "MD093.enabled = false",
+          "MD097.enabled = false",
+          // ADR titles lead straight into their Status section.
+          #"per-file-ignores."docs/adr/*.md" = ["MD082"]"#,
+        ),
+      List(),
+    )
   ["hk-validate"] = (picked["hk-validate"]) {
     glob =
       List(

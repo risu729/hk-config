@@ -421,11 +421,11 @@ such as per-rule options or path-specific exceptions. Keep the builtin
 unchanged when the required file already supplies the policy. Avoid defining
 the same rule in both places.
 
-When changing a copied linter configuration, inspect every active consumer
-and update all affected copies together. Preserve project-specific overrides.
-Apply the same process to identical copies such as `.ryl.toml` until
-[automatic synchronization](https://github.com/risu729/hk-config/issues/375)
-is available. Install the actual tool by default, with the
+When changing a copied linter configuration, inspect every active consumer and
+update all affected copies together. Preserve project-specific overrides. For
+ryl, update the shared [YAML policy](.ryl.toml) here. Its contents travel with
+the pinned step through `--config-data`. Install the actual tool by default,
+with the
 [Renovate exception](docs/adr/0007-check-repository-conventions.md).
 
 ## hk version bumps
@@ -472,10 +472,10 @@ Tasks live in [`mise.toml`](mise.toml) under `[tasks]`. Put a file task in
 
 `mise run test` runs `hk --cd tests test` against
 [`tests/hk.pkl`](tests/hk.pkl). hk's config cache does not notice edits to files
-that `helpers.pkl` loads with `read()`, such as [`checks/`](checks); set
-`HK_CACHE=0` after editing them. The root [`hk.pkl`](hk.pkl) amends the
-in-repository `presets.pkl`, so catalog changes are checked here before
-consumers pin a release.
+that `helpers.pkl` loads with `read()`, such as [`checks/`](checks) and
+[`.ryl.toml`](.ryl.toml); set `HK_CACHE=0` after editing them. The root
+[`hk.pkl`](hk.pkl) amends the in-repository `presets.pkl`, so catalog changes
+are checked here before consumers pin a release.
 
 ## Releases
 

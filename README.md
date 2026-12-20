@@ -120,8 +120,28 @@ modules through a TLS stack that trusts only pkl's bundled roots and
 `~/.pkl/cacerts` (risu, 2026-12-19). `pkl-format` still formats them; it needs
 no network.
 
-The `ryl` steps read the consumer's `.ryl.toml`. Copy this repository's
-[`.ryl.toml`](.ryl.toml) unchanged; it is strict and explains each exception.
+The `ryl` steps pass the [shared policy](.ryl.toml) to lint, diff and format
+through `--config-data`. Remove identical consumer copies when updating the
+pin. Use hk to apply this policy. A direct ryl invocation without flags uses
+its own configuration discovery.
+
+For Markdown, pick `rumdl` and replace that group with
+`helpers.markdown(helpers.prose, List())` for 88-column reflow, or use
+`helpers.strictMarkdown` for all rules and strict trailing spaces. Use
+`helpers.technicalMarkdown` to also allow sentence-case headings and keep code
+and tables intact. Append
+inline TOML settings to the first list and put excluded paths in the second.
+The same arguments reach lint, format, their probes and fixes. Leave the
+group unchanged for native configuration discovery.
+
+Use `helpers.oxlintWith(flags)` for plugin and rule flags and
+`helpers.ruffFor("py310", "")` to select a Python target. Pick `tsc` last and
+pass the picks and the mise task name to `helpers.withWorkerTypes` when
+the compiler needs generated Worker types in pre-commit too.
+
+The Rust group uses hard tabs in all rustfmt modes. For Bash-only repositories,
+apply `helpers.bashShellcheck` to the catalog's ShellCheck step. It sets the
+dialect on both the check and diff probe.
 
 The `tombi` steps read the consumer's `tombi.toml`. Extend this repository's
 [`tombi.toml`](tombi.toml) at the same release as `presets.pkl` (tombi ≥
@@ -147,6 +167,8 @@ All pickable step keys and the **mise tools** to install for each
 | `gh-actions-lock` | `gh-actions-lock` |
 | `shfmt` | `shfmt` |
 | `shellcheck` | `shellcheck` |
+| `tofu-validate` | `opentofu` (read-only provider lock) |
+| `tofu-lint` | `tflint` (OpenTofu on POSIX) |
 | `golangci-lint-config` | `golangci-lint` v2 |
 | `clippy` | `cargo` |
 | `rustfmt` | `cargo` |
