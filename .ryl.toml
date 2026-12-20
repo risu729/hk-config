@@ -2,10 +2,6 @@
 # Strict: every rule and every opt-in option is on, and warnings fail (`[lint] strict`).
 # Each exception below says why. hk-config passes this policy to both ryl commands.
 
-# Workflow expressions and run scripts can exceed 80 columns. ryl cannot
-# safely split them. Keep the lint ceiling while using native layout defaults.
-line-length = 100
-
 # The formatter otherwise preserves mixed marker and collection styles.
 [format]
 document-start = "remove"
