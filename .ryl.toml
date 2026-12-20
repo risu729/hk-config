@@ -2,16 +2,13 @@
 # Strict: every rule and every opt-in option is on, and warnings fail (`[lint] strict`).
 # Each exception below says why. hk-config passes this policy to both ryl commands.
 
-indent-width = 2
-# Not 80: an action pin (`uses: owner/repo@<40-char SHA> # vX.Y.Z`) cannot be wrapped and
-# reaches 94 characters.
+# Workflow expressions and run scripts can exceed 80 columns. ryl cannot
+# safely split them. Keep the lint ceiling while using native layout defaults.
 line-length = 100
 
+# The formatter otherwise preserves mixed marker and collection styles.
 [format]
-quote-style = "double"
-comment-spacing = 1
 document-start = "remove"
-max-blank-lines = 1
 sequence-style = "block"
 mapping-style = "block"
 
@@ -41,17 +38,13 @@ forbid = "non-empty"
 # than catching a mistake, and the compact `- name:` form matches `ryl format`'s default.
 
 [lint.rules.comments]
-min-spaces-from-content = 1
-max-spaces-from-content = 1
+max-spaces-from-content = 2
 
 [lint.rules.document-end]
 present = false
 
 [lint.rules.document-start]
 present = false
-
-[lint.rules.empty-lines]
-max = 1
 
 [lint.rules.float-values]
 require-numeral-before-decimal = true
@@ -69,7 +62,7 @@ forbid-merge-key-shadowing = true
 
 [lint.rules.quoted-strings]
 required = "only-when-needed"
-quote-type = "double"
+quote-type = "single"
 check-keys = true
 allow-quoted-quotes = true
 allow-double-quotes-for-escaping = true

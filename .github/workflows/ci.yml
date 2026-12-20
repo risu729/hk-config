@@ -1,6 +1,6 @@
 name: CI
 
-"on":
+'on':
   push:
     branches:
       - main
@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
-      contents: read # checkout and mise install
+      contents: read  # checkout and mise install
 
     steps:
       - name: Checkout
@@ -55,7 +55,7 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
-      actions: read # actions-timeline reads workflow run metadata
+      actions: read  # actions-timeline reads workflow run metadata
 
     steps:
       - name: actions-timeline

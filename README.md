@@ -48,8 +48,8 @@ inside a group). When `oxfmt` is picked with formatters (`tombi`, `ryl`,
 oxfmt. With `mise` or `mise-fmt`, the root mise config files that
 `Builtins.mise.glob` matches are excluded too, so `mise fmt` alone formats them.
 The same files are excluded from `tombi-format` (alone or in the `tombi` group),
-because `mise fmt` indents with two spaces and the shared `tombi.toml` sets
-tabs. `mise fmt` formats `mise.<env>.toml` only under its `MISE_ENV`.
+so only one tool wraps arrays and formats comments. `mise fmt` formats
+`mise.<env>.toml` only under its `MISE_ENV`.
 
 If mise installs `aqua:oxc-project/oxc/oxfmt` instead of the npm package, wrap
 your selection in `helpers.withNativeOxfmt(helpers.pick(...))`. Keep selecting
@@ -123,25 +123,46 @@ no network.
 The `ryl` steps pass the [shared policy](.ryl.toml) to lint, diff and format
 through `--config-data`. Remove identical consumer copies when updating the
 pin. Use hk to apply this policy. A direct ryl invocation without flags uses
-its own configuration discovery.
+its own configuration discovery. Use `helpers.yamlWith(helpers.yamlFlags +
+List("--disable", "rule-id"))` for a specific exception, or pass
+`List("--config-file", ".ryl.toml")` instead of the shared flags to replace
+the policy. Both keep strict lint and skip YAML locks.
 
 For Markdown, pick `rumdl` and replace that group with
-`helpers.markdown(helpers.prose, List())` for 88-column reflow, or use
-`helpers.strictMarkdown` for all rules and strict trailing spaces. Use
+`helpers.markdown(helpers.prose, List())` for reflow at the default width, or
+use `helpers.strictMarkdown` for all rules and strict trailing spaces. Use
 `helpers.technicalMarkdown` to also allow sentence-case headings and keep code
-and tables intact. Append
-inline TOML settings to the first list and put excluded paths in the second.
-The same arguments reach lint, format, their probes and fixes. Leave the
-group unchanged for native configuration discovery.
+and tables intact. Append inline TOML settings to the first list and put
+excluded paths in the second. The same arguments reach lint, format, their
+probes and fixes. Leave the group unchanged for native configuration discovery.
 
-Use `helpers.oxlintWith(flags)` for plugin and rule flags and
-`helpers.ruffFor("py310", "")` to select a Python target. Pick `tsc` last and
+Pick `ruff` for strict Python checks and native formatting without a config
+file. To change the default, replace the group in your picks.
+
+```pkl
+["ruff"] = helpers.ruffWith(new helpers.RuffOptions {
+  target = "py310"
+  lintFlags = List("--ignore", "EXE001")
+})
+```
+
+Use `flags` for both commands and `lintFlags` for lint only. Replace `select` to
+change the rule set. By default Ruff ignores all configuration files. Set
+`discover = true` to read local settings and exclusions. CLI settings still
+win, so also set `select = null` to delegate rule selection to those files.
+With discovery enabled, user configuration may apply outside a project config.
+
+Use `helpers.oxlintWith(flags)` for plugin and rule flags. Remove conflicting
+CLI rules when delegating to a config file. Pick `tsc` last and
 pass the picks and the mise task name to `helpers.withWorkerTypes` when
 the compiler needs generated Worker types in pre-commit too.
 
-The Rust group uses hard tabs in all rustfmt modes. For Bash-only repositories,
+For Bash-only repositories,
 apply `helpers.bashShellcheck` to the catalog's ShellCheck step. It sets the
-dialect on both the check and diff probe.
+dialect on both the check and diff probe. Use `helpers.bashWith(step, true)`
+for rc discovery. For OpenTofu, `helpers.tofuLintWith(null)` restores TFLint
+discovery in each module. Pass an explicit config path to avoid personal
+settings. The catalog uses `/dev/null`.
 
 The `tombi` steps read the consumer's `tombi.toml`. Extend this repository's
 [`tombi.toml`](tombi.toml) at the same release as `presets.pkl` (tombi ≥

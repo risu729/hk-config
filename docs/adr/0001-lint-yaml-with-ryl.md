@@ -33,15 +33,15 @@ config as the linter and warns when a lint option rejects its output. hk has
     a block scalar at one indent
     ([indentation.rs](https://github.com/owenlamont/ryl/blob/v0.30.0/src/rules/indentation.rs#L1154-L1165)),
     so shell in `run: |` could not indent `if` bodies or continuation lines.
-  - `line-length` is 100, not 80: an action pin
-    (`uses: owner/repo@<40-char SHA> # vX.Y.Z`) cannot be wrapped and reaches 94
-    characters.
+  - The 100-column limit allows workflow conditions and shell commands that
+    exceed 80 columns. ryl cannot safely wrap these expressions. Version tags
+    with actions.lock have removed the former need to fit SHA pin comments.
   - `hyphens.dash-on-own-line` stays off: it chooses a layout rather than
     catching a mistake.
-- Choices that follow from strictness: a workflow's `on` key is quoted (`"on":`)
+- Choices that follow from strictness: a workflow's `on` key is quoted (`'on':`)
   so `truthy` checks keys; empty event triggers are `{}`; block scalars carry an
   explicit chomping indicator; flow collections are block; strings are quoted
-  only when needed, with double quotes.
+  only when needed, using the formatter's default single quotes.
 - The `ryl` step drops the builtin's `check_diff` and `check_list_files`.
   `ryl check --diff` ignores strict
   ([main.rs](https://github.com/owenlamont/ryl/blob/v0.30.0/src/main.rs#L1577-L1581))

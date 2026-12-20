@@ -4,9 +4,21 @@ import "../helpers.pkl"
 
 local catalog = helpers.lintSteps()
 local md = helpers.markdown(helpers.technicalMarkdown, List("fixtures/**")).steps
-local py = helpers.ruffFor("py312", "E4,E7,E9,F").steps
+local py =
+  helpers.ruffWith(new helpers.RuffOptions { target = "py312"; select = "E4,E7,E9,F" }).steps
+local custom =
+  helpers
+    .ruffWith(new helpers.RuffOptions {
+      discover = true
+      select = null
+      flags = List("--line-length", "92")
+      lintFlags = List("--config", #"lint.allowed-confusables=["（","）"]"#)
+    })
+    .steps
+local yaml = helpers.yamlWith(List("--config-file", ".ryl.toml")).steps
 local ox = helpers.oxlintWith(helpers.workerLint)
 local rust = catalog["rust"].steps["rustfmt"]
+local bash = helpers.bashWith(catalog["shell"].steps["shellcheck"], true)
 local tofu = catalog["tofu-lint"]
 local picked = helpers.pick(new Listing { "tsc" })
 local worker = helpers.withWorkerTypes((picked) { ["tsc"] { depends = "prepare" } }, "types")
@@ -37,9 +49,46 @@ facts {
       spec.command.argv.last == "{{files}}"
     }
   }
-  ["rustfmt uses tabs in every mode"] {
-    for (spec in List(rust.check, rust.check_list_files, rust.fix)) {
-      spec.command.contains("--config hard_tabs=true")
+  ["Ruff defaults are strict and local exceptions stay in argv"] {
+    catalog["ruff"].steps["ruff"].check.command.argv.join(" ").contains("F,W,B,I,RUF,SIM,UP")
+    for (spec in List(custom["ruff"].check, custom["ruff"].fix)) {
+      !spec.command.argv.contains("--isolated")
+      !spec.command.argv.contains("--select")
+      spec.command.argv.contains(#"lint.allowed-confusables=["（","）"]"#)
+      spec.command.argv.contains("92")
+    }
+    custom["ruff"].check_diff == null
+    !custom["ruff"].check_after_diff
+    for (spec in List(custom["ruff-format"].check_diff, custom["ruff-format"].fix)) {
+      spec.command.argv.contains("92")
+      !spec.command.argv.contains("--config")
+      !spec.command.argv.contains("--isolated")
+    }
+  }
+  ["Rust follows cargo fmt and YAML allows repository configuration"] {
+    rust == helpers.builtins().cargo_fmt
+    for (
+      spec in
+        List(
+          yaml["ryl"].check,
+          yaml["ryl"].fix,
+          yaml["ryl-format"].check,
+          yaml["ryl-format"].check_diff,
+          yaml["ryl-format"].fix,
+        )
+    ) {
+      spec.command.argv.contains(".ryl.toml")
+      !spec.command.argv.contains("--config-data")
+    }
+  }
+  ["Native discovery is available without losing shared checks"] {
+    for (spec in List(helpers.tofuLintWith(null).check, helpers.tofuLintWith(null).fix)) {
+      spec.command.contains("--disable-rule=terraform_required_version")
+      !spec.command.contains("--config")
+    }
+    for (spec in List(bash.check, bash.check_diff)) {
+      spec.contains("--shell=bash")
+      !spec.contains("--norc")
     }
   }
   ["OpenTofu keeps provider locks and avoids personal TFLint settings"] {
