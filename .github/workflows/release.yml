@@ -33,7 +33,7 @@ jobs:
       - name: Install mise
         uses: jdx/mise-action@v5.6.2
         with:
-          version: 2026.12.13
+          version: 2026.12.14
           # Avoid restoring a potentially poisoned cache during release.
           cache: false
 
