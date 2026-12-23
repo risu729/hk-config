@@ -571,8 +571,9 @@ Release with a `fix:` commit when consumers need the new hk version.
 - Branches of merged PRs are deleted automatically. Delete branches of closed or
   abandoned PRs and other stale branches you created; leave `renovate/*`
   branches to Renovate.
-- Do not merge a PR in a repository outside the eight listed in
-  [Related Repositories](#related-repositories) unless the owner says to.
+- In another repository, merge only what the handbook's
+  [repository ownership][repository-ownership] page allows (risu, 2026-12-20),
+  under that repository's own review, CI and release rules.
 - Merging to `main` can publish a release (see [Releases](#releases)).
 
 ## Configuration Defaults
@@ -636,9 +637,8 @@ which can be older than the package's `engines.node`.
 
 ## Related Repositories
 
-These repositories are maintained together. The shared configuration
-repositories release independently; consumers pin a released version, and
-Renovate updates the pin.
+The shared configuration repositories release independently; consumers pin a
+released version, and Renovate updates the pin.
 
 - [renovate-config](https://github.com/risu729/renovate-config) provides the
   Renovate preset. Consumers extend it in `.github/renovate.json5`, for example
@@ -652,63 +652,57 @@ Renovate updates the pin.
   `"@risu729/tsconfigs": "3.0.1"`, and extend it from `tsconfig.json`.
 - [wrangler-deploy-action](https://github.com/risu729/wrangler-deploy-action)
   provides a GitHub Action that deploys prebuilt Cloudflare Workers with `cf`.
-  Like the shared configurations, it releases independently. Callers pin the
-  full commit SHA of a release with the tag as a comment, for example
-  `uses: risu729/wrangler-deploy-action@<release commit SHA> # v3.0.3`, and
-  Renovate updates the pin.
+  Like the shared configurations, it releases independently. Callers reference
+  the exact release tag, for example
+  `uses: risu729/wrangler-deploy-action@v4.2.0`, their
+  `.github/workflows/actions.lock` records its commit, and Renovate updates
+  both.
 
 [dotfiles](https://github.com/risu729/dotfiles),
 [github-notification-cleanup](https://github.com/risu729/github-notification-cleanup)
 and [fuyugomori](https://github.com/risu729/fuyugomori) consume all three shared
 configurations and call wrangler-deploy-action.
 [railnet](https://github.com/risu729/railnet) consumes the shared configurations
-and does not call wrangler-deploy-action yet. wrangler-deploy-action uses
-renovate-config and hk-config. The shared configuration repositories also
-consume each other: renovate-config uses hk-config and tsconfigs, tsconfigs uses
-renovate-config and hk-config, and hk-config uses renovate-config.
+and calls wrangler-deploy-action. wrangler-deploy-action uses renovate-config
+and hk-config. The shared configuration repositories also consume each other:
+renovate-config uses hk-config and tsconfigs, tsconfigs uses renovate-config and
+hk-config, and hk-config uses renovate-config.
 
 The shared configuration repositories are also used by other repositories of
-risu729 outside these eight. Before changing a shared configuration, check how
-the change affects every consumer that is not archived. A consumer pins a shared
-configuration in a configuration file: `.github/renovate.json` or
-`.github/renovate.json5`, `hk.pkl`, or `package.json`. A repository that only
-mentions a pin in its documentation is not a consumer. Find consumers with
-`gh api -X GET search/code -f q='<pin> user:risu729'`, using
-`risu729/renovate-config`, `risu729/hk-config` or `@risu729/tsconfigs` as the
-pin. Code search covers only default branches and excludes forks, so it misses a
-pin that exists only in an open pull request. Its results do not show whether a
-repository is archived, so list the repositories that are not archived with
-`gh api -X GET search/repositories -f q='user:risu729 archived:false'`, skip
-consumers missing from that list, and check the listed repositories that code
-search did not return for pins in open pull requests.
+risu729. Before changing a shared configuration, check how the change affects
+every consumer that is not archived. The handbook describes
+[how to find them][shared-config].
 
 When a change needs consumers to adapt, update them instead of adding backward
 compatibility to the shared configuration. Release the shared configuration
 first, then open a PR in each consumer that pins the new release, and link those
 PRs from the shared configuration PR. Follow the
 [repository linking policy](https://github.com/risu729/handbook/blob/main/development/links.md)
-when linking private consumers. Do not merge consumer PRs outside these
-eight repositories unless the owner says to (see
-[Change Workflow](#change-workflow)).
+when linking private consumers. The rules for merging them are in
+[Change Workflow](#change-workflow).
 
 ## Renovate Pull Requests
 
-Check open Renovate PRs in all eight repositories listed above every day.
+The handbook decides [who acts on an update][repository-ownership] and describes
+the [daily review][daily-review]. Repos maintains this repository, so it handles
+every update here.
 
-Merge a Renovate PR by hand only when it is a major update, or a grouped PR
-containing one, that meets all of these conditions:
+Renovate automerges what its settings allow; do not merge those PRs by hand. For
+a major update, or a grouped PR containing one (risu, 2026-12-20):
 
-- It needs no code or configuration change in this repository.
-- It brings no new feature that this repository would want to adopt.
-- It does not affect this repository or its consumers (see
-  [Related Repositories](#related-repositories)). A major update that changes
-  what this repository publishes is never merged by an agent.
+- Read the release notes and changelog, and the source at the new version when
+  they are unclear. Check how the update affects this repository or its
+  consumers.
+- When it needs a code or configuration change, or brings a feature worth
+  adopting, make the change in a separate PR. Include the update itself there
+  when both must land together.
+- Merge it once nothing is left to change, following the merge rules in
+  [Change Workflow](#change-workflow).
+- A major update that changes what this repository publishes is never merged by
+  an agent.
 
-Judge these from the release notes and changelog, and from the source at the
-new version when they are unclear, and follow the merge rules in
-[Change Workflow](#change-workflow). Do not merge any other Renovate PR by
-hand; Renovate automerges what its settings allow. When a major update fails a
-condition, do not change code for it; report to the owner what it would need.
+Never push to, close or reopen a Renovate branch; request a rebase from Renovate
+instead.
 
 The [shared preset][preset] (consumers pin a release of it, so check the pinned
 tag when it differs from `main`) waits one day after a timestamped release
@@ -727,6 +721,9 @@ repository. When the cause is in a shared configuration repository, fix it there
 with a `fix:` or `feat:` commit so that a release is published; consumers
 receive it through the Renovate update of their pin.
 
+[repository-ownership]: https://github.com/risu729/handbook/blob/main/agents/repository-ownership.md
+[daily-review]: https://github.com/risu729/handbook/blob/main/agents/scheduled-tasks.md
+[shared-config]: https://github.com/risu729/handbook/blob/main/development/shared-config.md
 [preset]: https://github.com/risu729/renovate-config/blob/main/src/default.json5
 [mise-npm-deps]: https://github.com/jdx/mise/blob/v2026.11.8/src/backend/npm.rs#L1039-L1046
 [aube-posix-shim]: https://github.com/aubepkg/aube/blob/v2.10.0/crates/aube-linker/src/sys.rs#L1093-L1124
