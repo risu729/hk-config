@@ -1,6 +1,6 @@
 # ref: https://ryl-docs.pages.dev/config-presets/
 # Strict: every rule and every opt-in option is on, and warnings fail (`[lint] strict`).
-# Each exception below says why. hk-config passes this policy to both ryl commands.
+# Each exception below says why. repo-checks passes this policy to both ryl commands.
 
 # The formatter otherwise preserves mixed marker and collection styles.
 [format]

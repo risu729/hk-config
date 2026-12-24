@@ -1,9 +1,9 @@
 # shellcheck shell=sh
-# Repository policy for mise configs. hk-config embeds this file into the
+# Repository policy for mise configs. repo-checks embeds this file into the
 # `mise-policy` step with read(); hk passes the matched config files as "$@".
-# Rules and their reasons: docs/adr/0003-mise-policy.md in risu729/hk-config.
+# Rules and their reasons: docs/adr/0003-mise-policy.md in risu729/repo-checks.
 
-rules="https://github.com/risu729/hk-config/blob/main/docs/adr/0003-mise-policy.md"
+rules="https://github.com/risu729/repo-checks/blob/main/docs/adr/0003-mise-policy.md"
 base="linux-arm64 linux-arm64-musl linux-x64 linux-x64-musl macos-arm64"
 with_windows="${base} windows-x64"
 failed=0

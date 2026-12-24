@@ -9,7 +9,7 @@
   customManagers: [
     {
       customType: "regex",
-      description: "Updates jdx/hk package imports in hk-config preset files",
+      description: "Updates jdx/hk package imports in repo-checks preset files",
       managerFilePatterns: ["/(^|/)presets\\.pkl$/", "/(^|/)helpers\\.pkl$/"],
       datasourceTemplate: "github-releases",
       depNameTemplate: "hk",
@@ -22,7 +22,7 @@
     },
     {
       customType: "regex",
-      description: "Updates min_hk_version in hk-config presets.pkl",
+      description: "Updates min_hk_version in repo-checks presets.pkl",
       managerFilePatterns: ["/(^|/)presets\\.pkl$/"],
       datasourceTemplate: "github-releases",
       depNameTemplate: "hk",
@@ -33,16 +33,16 @@
     },
     {
       customType: "regex",
-      description: "Updates hk-config version in README examples",
+      description: "Updates repo-checks version in README examples",
       managerFilePatterns: ["/(^|/)README\\.md$/"],
       datasourceTemplate: "github-releases",
-      depNameTemplate: "hk-config",
-      packageNameTemplate: "risu729/hk-config",
+      depNameTemplate: "repo-checks",
+      packageNameTemplate: "risu729/repo-checks",
       extractVersionTemplate: "^v(?<version>.+)$",
       matchStrings: [
-        "https://raw\\.githubusercontent\\.com/risu729/hk-config/v(?<currentValue>[^/]+)/",
+        "https://raw\\.githubusercontent\\.com/risu729/repo-checks/v(?<currentValue>[^/]+)/",
       ],
-      autoReplaceStringTemplate: "https://raw.githubusercontent.com/risu729/hk-config/v{{{newValue}}}/",
+      autoReplaceStringTemplate: "https://raw.githubusercontent.com/risu729/repo-checks/v{{{newValue}}}/",
     },
   ],
 }
