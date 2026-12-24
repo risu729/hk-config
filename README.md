@@ -404,10 +404,10 @@ the `hk.pkl` of each `subprojects` entry: the `pkl` step skips those files.
 - Picking `hygiene` rejects destroyed symlinks, submodules, and shebang scripts
   without executable permissions. Pick individual checks if a repo intentionally
   allows these.
-- Avoid `local steps` when amending the schema; use a distinct name such as
-  `workerSteps` until the
-  [evaluator name-resolution bug](https://github.com/risu729/hk-config/issues/124)
-  is fixed.
+- Do not write `steps = steps` in a hook body to pass in a `local steps`: the
+  name refers to the hook's own property, so the hook runs nothing, and hk and
+  `hk validate` [still exit 0](https://github.com/risu729/hk-config/issues/124).
+  Use a distinct name such as `workerSteps`, or `helpers.standardHooks(steps)`.
 
 ### Updating
 
