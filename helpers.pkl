@@ -352,14 +352,14 @@ function withWorkerTypes(picked: Mapping, task: "types" | "worker:generate-types
 /// All shared steps and groups. Keys are top-level pick() names.
 function lintSteps(): Mapping<String, Config.Step | Config.Group> =
   let (
-    arbitre = new Config.Step {
+    arbitre = (Builtins.arbitre) {
       // arbitre >= 3.0 (jactionlint before v3) — pedantic enables its strongest policy, and
       // every reported severity fails (`--strict-exit`). The glob covers every composite
       // action, as ghalint's action step did, so a published `action.yml` at the root is
       // checked too.
       glob = List(".github/workflows/*.y*ml", "**/action.y*ml", ".github/dependabot.y*ml")
-      batch = true
-      // `path:line:column: severity: message [rule]`
+      // `path:line:column: severity: message [rule]`. With the builtin's `sarif`, hk prints the raw
+      // JSON log of a failing run under `--no-progress`, which the `check` tasks pass.
       diagnostic_format = "gcc"
       check = "arbitre --profile pedantic --strict-exit --format gcc {{ files }}"
       // `hk util sarif-diff` prints a patch only when every finding, of any level, has a
@@ -370,7 +370,8 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       env {
         ["SHELLCHECK_OPTS"] = "--enable=all"
       }
-      tests {
+      // The builtin tests expect the `default` profile, so replace them.
+      tests = new Mapping {
         local const workflow = ".github/workflows/test.yml"
         local const valid =
           """

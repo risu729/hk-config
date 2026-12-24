@@ -3,6 +3,7 @@
 ## Status
 
 Accepted (2026-12-18), amended 2026-12-19 (online checks in CI only)
+and 2026-12-24 (hk builtin)
 
 ## Context
 
@@ -68,6 +69,8 @@ and images, GitHub App tokens, `shell`, `timeout-minutes` and
   pins, and need mise 2026.12.11 or later (`min_version`, CI). Every
   `action.yml`, including a published root action, is now checked with the
   pedantic profile.
-- hk has no arbitre builtin yet
-  ([jdx/hk#2095](https://github.com/jdx/hk/pull/2095)), so the step defines its
-  own glob, batch and gcc diagnostics.
+- The step amends hk's `arbitre` builtin
+  ([jdx/hk#2095](https://github.com/jdx/hk/pull/2095), hk 2.18.0). It overrides
+  the glob, the commands (pedantic, `--strict-exit`) and the tests, which expect
+  the `default` profile. It keeps gcc diagnostics instead of the builtin's
+  SARIF: with `--no-progress`, hk prints the raw SARIF log of a failing run.
