@@ -19,7 +19,7 @@ tombi = "1.12.3"
 rumdl = "0.4.3"
 # required for npm backend
 node = "26.15.1"
-"npm:renovate" = { version = "45.49.9", trust_policy_excludes = [
+"npm:renovate" = { version = "45.49.10", trust_policy_excludes = [
   "@yarnpkg/libzip@3.2.2",
 ] }
 "npm:semantic-release" = "26.0.3"
