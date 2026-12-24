@@ -73,7 +73,9 @@ correctness.
   `standardHooks()` entries must use `new Config.Step { … }` /
   `new Config.Hook { … }`, not anonymous `{ … }` objects. Anonymous objects
   break when consumers `amends presets.pkl`. Prefer `Builtins.*` or
-  `(Builtins.*) { … }` for overrides; do not amend builtins that carry `tests`.
+  `(Builtins.*) { … }` for overrides. When a builtin carries `tests` that the
+  override breaks, replace or adapt them (catalog examples: `arbitre`,
+  `shellcheck`).
 
 See [Lockfiles and `types`](#lockfiles-and-types),
 [Template variables](#template-variables),
