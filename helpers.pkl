@@ -655,7 +655,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
           // reasons: docs/adr/0003-mise-policy.md. No hk builtin or `hk util` command reads
           // TOML keys, so the check is a POSIX sh script that reads them with
           // `mise config get`. The script is read relative to this module, so it is pinned to
-          // the same hk-config release. hk renders env values with tera; `raw` keeps `${#x}`
+          // the same repo-checks release. hk renders env values with tera; `raw` keeps `${#x}`
           // and the like literal.
           glob = Builtins.mise.glob.map((it) -> "**/" + it)
           env {

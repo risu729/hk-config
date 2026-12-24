@@ -5,15 +5,16 @@ usage, see
 [README.md](README.md).
 
 The sections from Design conventions to Checklist for new steps cover
-**hk-config catalog policy**; the later sections cover development, releases and
-the change workflow. For hk step fields, template variables, locking, hooks, and
-builtin behavior, use the [hk configuration
-docs](https://hk.jdx.dev/configuration), [builtins
-reference](https://hk.jdx.dev/builtins.html), and the [hk
-source](https://github.com/jdx/hk) (`pkl/builtins/`, bats tests) when you need
-authoritative detail beyond what is summarized here. Read the source at the hk
-version pinned in `mise.toml` (see [External Tools](#external-tools)); describe
-the resulting behavior as [Current hk behavior](#current-hk-behavior) requires.
+**repo-checks catalog policy**; the later sections cover development, releases
+and the change workflow. For hk step fields, template variables, locking, hooks,
+and builtin behavior, use the
+[hk configuration docs](https://hk.jdx.dev/configuration),
+[builtins reference](https://hk.jdx.dev/builtins.html), and the
+[hk source](https://github.com/jdx/hk) (`pkl/builtins/`, bats tests) when you
+need authoritative detail beyond what is summarized here. Read the source at the
+hk version pinned in `mise.toml` (see [External Tools](#external-tools));
+describe the resulting behavior as [Current hk behavior](#current-hk-behavior)
+requires.
 
 ## Language
 
@@ -424,7 +425,7 @@ typecheck), or extra `glob` entries (`checkJs`, `.astro`, …). Install
 ## Shared linter settings
 
 If CLI flags cover all required lint or formatting rules, do not create a
-configuration file. Put shared flags in the hk-config step so consumers can
+configuration file. Put shared flags in the repo-checks step so consumers can
 adopt the same rules and receive updates without copying files.
 
 Use a configuration file when flags cannot express the required behavior,
@@ -467,7 +468,7 @@ with the
 sets top-level `steps` (or uses `standardHooks()` for explicit hooks).
 [Renovate](.github/renovate.json5) bumps hk `package://…` imports;
 [`renovate-config`](https://github.com/risu729/renovate-config) bumps
-`hk-config` raw URL tags in consumer `hk.pkl`.
+`repo-checks` raw URL tags in consumer `hk.pkl`.
 
 ## Checklist for new steps
 
@@ -644,10 +645,10 @@ released version, and Renovate updates the pin.
 - [renovate-config](https://github.com/risu729/renovate-config) provides the
   Renovate preset. Consumers extend it in `.github/renovate.json5`, for example
   `extends: ["github>risu729/renovate-config#3.23.2"]`.
-- [hk-config](https://github.com/risu729/hk-config) provides hk `presets.pkl`
-  and `helpers.pkl`. Consumers amend and import them in `hk.pkl` by tagged URL,
-  for example
-  `https://raw.githubusercontent.com/risu729/hk-config/v3.1.0/presets.pkl`.
+- [repo-checks](https://github.com/risu729/repo-checks) provides hk
+  `presets.pkl` and `helpers.pkl`. Consumers amend and import them in `hk.pkl`
+  by tagged URL, for example
+  `https://raw.githubusercontent.com/risu729/repo-checks/v3.1.0/presets.pkl`.
 - [tsconfigs](https://github.com/risu729/tsconfigs) provides the npm package
   `@risu729/tsconfigs`. Consumers pin it in `package.json`, for example
   `"@risu729/tsconfigs": "3.0.1"`, and extend it from `tsconfig.json`.
@@ -665,9 +666,9 @@ and [fuyugomori](https://github.com/risu729/fuyugomori) consume all three shared
 configurations and call wrangler-deploy-action.
 [railnet](https://github.com/risu729/railnet) consumes the shared configurations
 and calls wrangler-deploy-action. wrangler-deploy-action uses renovate-config
-and hk-config. The shared configuration repositories also consume each other:
-renovate-config uses hk-config and tsconfigs, tsconfigs uses renovate-config and
-hk-config, and hk-config uses renovate-config.
+and repo-checks. The shared configuration repositories also consume each other:
+renovate-config uses repo-checks and tsconfigs, tsconfigs uses renovate-config
+and repo-checks, and repo-checks uses renovate-config.
 
 The shared configuration repositories are also used by other repositories of
 risu729. Before changing a shared configuration, check how the change affects

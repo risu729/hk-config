@@ -1,7 +1,8 @@
-# @risu729/hk-config
+# repo-checks
 
-Shared [hk](https://github.com/jdx/hk) presets and Pkl helpers for risu729
-projects.
+Shared checks for risu729 projects: [hk](https://github.com/jdx/hk) presets and
+Pkl helpers, linter and formatter settings, repository checks and a mise audit
+action. [ADR 0008](docs/adr/0008-scope-and-name.md) says what belongs here.
 
 Design goal: **strict linters** (warnings as errors, stale suppressions
 reported, pedantic modes where available) with **opt-in** step selection. hk
@@ -12,12 +13,12 @@ See [AGENTS.md](AGENTS.md) for how to extend the catalog.
 
 ## Auditing mise tools in GitHub Actions
 
-The [audit action](.github/actions/mise-audit/action.yml) runs separately
-from hk. A local commit does not need OSV access. Follow the
+The [audit action](.github/actions/mise-audit/action.yml) runs separately from
+hk. A local commit does not need OSV access. Follow the
 [example workflow](.github/workflows/mise-audit.yml) and use
-`risu729/hk-config/.github/actions/mise-audit@<release>` in other repositories.
-Pin the release with `gh actions-lock`. Pass `monorepo: 'true'` for a mise
-monorepo with explicit config roots.
+`risu729/repo-checks/.github/actions/mise-audit@<release>` in other
+repositories. Pin the release with `gh actions-lock`. Pass `monorepo: 'true'`
+for a mise monorepo with explicit config roots.
 
 The caller checks out the project, installs mise without project tools and
 uploads `${{ runner.temp }}/mise-audit.sarif` on success. Use a Linux runner
@@ -28,11 +29,12 @@ alerts. See [mise audit](https://mise.jdx.dev/cli/audit.html).
 
 ## Usage
 
-Use the latest hk. Replace `<version>` with an hk-config release tag or commit.
+Use the latest hk. Replace `<version>` with a repo-checks release tag or
+commit.
 
 ```pkl
-amends "https://raw.githubusercontent.com/risu729/hk-config/<version>/presets.pkl"
-import "https://raw.githubusercontent.com/risu729/hk-config/<version>/helpers.pkl"
+amends "https://raw.githubusercontent.com/risu729/repo-checks/<version>/presets.pkl"
+import "https://raw.githubusercontent.com/risu729/repo-checks/<version>/helpers.pkl"
 
 steps = helpers.pick(new Listing {
   "github-actions"
@@ -193,7 +195,7 @@ The `tombi` steps read the consumer's `tombi.toml`. Extend this repository's
 it:
 
 ```toml
-extends = ["https://raw.githubusercontent.com/risu729/hk-config/<version>/tombi.toml"]
+extends = ["https://raw.githubusercontent.com/risu729/repo-checks/<version>/tombi.toml"]
 ```
 
 tombi downloads the extended file and keeps it in its cache for a day
@@ -346,14 +348,14 @@ workflows the lockfile already lists.
 
 Pick existing catalog steps first. Use an uncatalogued hk builtin directly when
 it fits. If extra flags cover all required rules,
-[share the flags in hk-config](AGENTS.md#shared-linter-settings) instead of
+[share the flags in repo-checks](AGENTS.md#shared-linter-settings) instead of
 creating a configuration file in each repository.
 [Contribute reusable behavior](AGENTS.md#design-conventions) here even for the
 first consumer. Keep repository-specific preparation and inputs local.
 
 ```pkl
-amends "https://raw.githubusercontent.com/risu729/hk-config/<version>/presets.pkl"
-import "https://raw.githubusercontent.com/risu729/hk-config/<version>/helpers.pkl"
+amends "https://raw.githubusercontent.com/risu729/repo-checks/<version>/presets.pkl"
+import "https://raw.githubusercontent.com/risu729/repo-checks/<version>/helpers.pkl"
 
 steps = (helpers.pick(new Listing {
   "tombi-format"
@@ -406,8 +408,9 @@ the `hk.pkl` of each `subprojects` entry: the `pkl` step skips those files.
   allows these.
 - Do not write `steps = steps` in a hook body to pass in a `local steps`: the
   name refers to the hook's own property, so the hook runs nothing, and hk and
-  `hk validate` [still exit 0](https://github.com/risu729/hk-config/issues/124).
-  Use a distinct name such as `workerSteps`, or `helpers.standardHooks(steps)`.
+  `hk validate`
+  [still exit 0](https://github.com/risu729/repo-checks/issues/124). Use a
+  distinct name such as `workerSteps`, or `helpers.standardHooks(steps)`.
 
 ### Updating
 
