@@ -359,7 +359,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
       // checked too.
       glob = List(".github/workflows/*.y*ml", "**/action.y*ml", ".github/dependabot.y*ml")
       // `path:line:column: severity: message [rule]`. With the builtin's `sarif`, hk prints the raw
-      // JSON log of a failing run under `--no-progress`, which the `check` tasks pass.
+      // JSON log of a failing run without its progress display (`--no-progress` or no terminal).
       diagnostic_format = "gcc"
       check = "arbitre --profile pedantic --strict-exit --format gcc {{ files }}"
       // `hk util sarif-diff` prints a patch only when every finding, of any level, has a

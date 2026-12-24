@@ -71,6 +71,7 @@ and images, GitHub App tokens, `shell`, `timeout-minutes` and
   pedantic profile.
 - The step amends hk's `arbitre` builtin
   ([jdx/hk#2095](https://github.com/jdx/hk/pull/2095), hk 2.18.0). It overrides
-  the glob, the commands (pedantic, `--strict-exit`) and the tests, which expect
-  the `default` profile. It keeps gcc diagnostics instead of the builtin's
-  SARIF: with `--no-progress`, hk prints the raw SARIF log of a failing run.
+  the glob, the commands (pedantic, `--strict-exit`), `SHELLCHECK_OPTS` and the
+  tests, which expect the `default` profile. It keeps gcc diagnostics instead of
+  the builtin's SARIF: without its progress display (`--no-progress` or no
+  terminal), hk prints the raw SARIF log of a failing run.
