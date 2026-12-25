@@ -589,22 +589,10 @@ consumer would.
 
 ## Configuration Defaults
 
-Do not set a configuration option to the value its tool already uses. Leave it
-unset unless the repository needs a different value. This applies to every tool
-configuration here, including the steps in `presets.pkl` and `helpers.pkl`,
-`.github/renovate.json5`, `mise.toml` and `hk.pkl`. Check the default in the
-tool's source at the version in use (see [External Tools](#external-tools)), not
-in its documentation.
-
-A value equal to the default is still needed when it overrides a different value
-from an extended preset or an earlier rule, for example a Renovate
-`packageRules` entry that restores a default changed by [the shared
-preset](https://github.com/risu729/renovate-config). Keep such a value and say
-in a comment what it overrides.
-
-The default must be the same in every tool version the repository allows, such
-as each mise version from `min_version`. When an older allowed version has a
-different default, raise the minimum in the same change or keep the value.
+Follow the handbook page on [leaving out default values][configuration-defaults]
+in every tool configuration here, including the steps in `presets.pkl` and
+`helpers.pkl`. See [External Tools](#external-tools) for reading a tool's
+source.
 
 ## Design Decisions
 
@@ -737,6 +725,7 @@ receive it through the Renovate update of their pin.
 [repository-ownership]: https://github.com/risu729/handbook/blob/main/agents/repository-ownership.md
 [daily-review]: https://github.com/risu729/handbook/blob/main/agents/scheduled-tasks.md
 [shared-config]: https://github.com/risu729/handbook/blob/main/development/shared-config.md
+[configuration-defaults]: https://github.com/risu729/handbook/blob/main/development/configuration-defaults.md
 [preset]: https://github.com/risu729/renovate-config/blob/main/src/default.json5
 [mise-npm-deps]: https://github.com/jdx/mise/blob/v2026.11.8/src/backend/npm.rs#L1039-L1046
 [aube-posix-shim]: https://github.com/aubepkg/aube/blob/v2.10.0/crates/aube-linker/src/sys.rs#L1093-L1124
