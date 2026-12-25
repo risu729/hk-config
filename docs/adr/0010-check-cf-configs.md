@@ -35,6 +35,10 @@ in [`checks/cf/`](../../checks/cf) on every `cloudflare.config.ts`.
   installed npm packages, which some lint jobs do not have.
 - Any `domains` key fails, also an empty or conditional one. Keys inside `env`
   are values for the Worker and are ignored.
+- _Default:_ `triggers.fetch()` fails too. It declares a route, not a Custom
+  Domain, but it would also put a hostname that infra manages back into an
+  application. This rule goes beyond what risu asked for and can change without
+  a new decision from risu.
 - A Container with an `image` must state its `schedulingPolicy` in the same
   object, because the default applies when a spread does not bring one.
 - [`tests/cf-config.test.js`](../../tests/cf-config.test.js) compares the rules
@@ -55,10 +59,11 @@ in [`checks/cf/`](../../checks/cf) on every `cloudflare.config.ts`.
 
 ## Consequences
 
-- The rules see only the text of the config. A `domains` key from another file
-  and a policy name in a variable are not found.
-- Removing `domains` can publish a Worker on workers.dev, because `workersDev`
-  defaults to `true` without `domains` and fetch triggers. The message says so.
+- The rules see only the text of the config. A `domains` key from another file,
+  a policy name in a variable and a renamed `triggers` import are not found.
+- Removing the last hostname can publish a Worker on workers.dev, because
+  `workersDev` defaults to `true` without `domains` and fetch triggers. The
+  messages say so.
   The step does not require `workersDev: false`: some Workers use workers.dev on
   purpose.
 - Legacy `wrangler.jsonc` files are not checked.

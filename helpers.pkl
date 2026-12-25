@@ -1168,6 +1168,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
                   + List(
                     read("checks/cf/no-custom-domains.yaml"),
                     read("checks/cf/no-default-container-scheduling.yaml"),
+                    read("checks/cf/no-fetch-triggers.yaml"),
                     read("checks/cf/no-queue-delivery-delay.yaml"),
                     read("checks/cf/no-unsafe-metadata-binding.yaml"),
                   )
@@ -1181,7 +1182,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
         }
         tests {
           local const file = "worker/cloudflare.config.ts"
-          ["accept routes, other scheduling policies and binding values"] = new Config.StepTest {
+          ["accept other triggers, scheduling policies and binding values"] = new Config.StepTest {
             tmpdir = true
             files = List(file)
             write {
@@ -1193,8 +1194,8 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
                 const derived = defineContainer({ ...near, image, schedulingPolicy });
                 export default defineConfig({
                   worker: {
-                    triggers: [triggers.fetch({ pattern: "example.com/*" })],
-                    env: { LIST: bindings.json({ domains, image: "a.png", nested: { domains: [] } }) },
+                    triggers: [triggers.scheduled({ schedule: "0 * * * *" })],
+                    env: { LIST: bindings.json({ domains, image: "a.png", nested: { domains: [], type: "fetch" } }) },
                   },
                   containers: [box, near, derived],
                 });
@@ -1220,6 +1221,28 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
               expect {
                 code = 1
                 stdout = "cf-no-custom-domains"
+              }
+            }
+          }
+          for (
+            source in
+              List(
+                "triggers.fetch({ pattern: \"example.com/*\" })",
+                "triggers?.[\"fetch\"]({ pattern: \"example.com/*\" })",
+                "...hosts.map((pattern) => cf.triggers.fetch({ pattern }))",
+                "{ type: \"fetch\", pattern: \"example.com/*\" }",
+                "{ [\"type\"]: \"fetch\" as const, pattern }",
+              )
+          ) {
+            ["reject the route \(source)"] = new Config.StepTest {
+              tmpdir = true
+              files = List(file)
+              write {
+                [file] = "export default defineConfig({ worker: { triggers: [\(source)] } });\n"
+              }
+              expect {
+                code = 1
+                stdout = "cf-no-fetch-triggers"
               }
             }
           }
