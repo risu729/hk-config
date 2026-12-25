@@ -62,6 +62,7 @@ run = [
   "hk --cd tests/pick-all validate --deny-warnings",
   "hk --cd tests/pick-steps validate --deny-warnings",
   "pkl test tests/oxfmt.pkl tests/tombi.pkl tests/flags.pkl",
+  "bun test ./tests/package.test.js",
 ]
 
 [hooks]

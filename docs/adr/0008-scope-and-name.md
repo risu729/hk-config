@@ -67,8 +67,8 @@ can change without a new decision from risu.
 - [GitHub does not redirect action calls](https://docs.github.com/en/repositories/creating-and-managing-repositories/renaming-a-repository),
   so each caller of the audit action has to change its reference.
 - Older ADRs, changelogs and pull requests keep the old name.
-- Before changing a published path (`presets.pkl`, `helpers.pkl`, `oxfmt.pkl`,
-  `tombi.toml` or `.github/actions/`), list its users: Pkl and tombi imports,
-  `uses:` references, `actions.lock` files and the managers in renovate-config.
-  The handbook describes
+- Before changing a published path (`presets.pkl`, `helpers.pkl`, `oxfmt.pkl` or
+  `.github/actions/`), list its users: Pkl imports, `uses:` references,
+  `actions.lock` files and the managers in renovate-config. The handbook
+  describes
   [how to find them](https://github.com/risu729/handbook/blob/main/development/shared-config.md).

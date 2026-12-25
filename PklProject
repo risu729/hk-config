@@ -1,0 +1,29 @@
+/// The Pkl package that each release publishes. Consumers amend and import its modules.
+///
+/// `release/package.mjs` builds it with the release version.
+amends "pkl:Project"
+
+package {
+  name = "repo-checks"
+  // Every `pkl` command in this repository evaluates this file, also without a release version.
+  version = read?("env:REPO_CHECKS_VERSION") ?? "0.0.0"
+  baseUri = "package://github.com/risu729/repo-checks/releases/download/v\(version)/\(name)"
+  packageZipUrl =
+    "https://github.com/risu729/repo-checks/releases/download/v\(version)/\(name)@\(version).zip"
+  // Replaces the default list, which also excludes the `.ryl.toml` that helpers.pkl reads. Ship
+  // only the modules and the files they read.
+  exclude = new Listing {
+    "PklProject"
+    "*.md"
+    "hk.pkl"
+    "hk.local.pkl"
+    "mise.*"
+    ".*/**"
+    ".git*"
+    ".releaserc.json"
+    "dist/**"
+    "docs/**"
+    "release/**"
+    "tests/**"
+  }
+}

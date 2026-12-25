@@ -2,3 +2,6 @@
 mise.local.toml
 mise.local.lock
 hk.local.pkl
+
+# Pkl package built by release/package.mjs
+dist/
