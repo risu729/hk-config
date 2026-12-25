@@ -1,0 +1,27 @@
+id: cf-no-fetch-triggers
+language: TypeScript
+severity: error
+message: Do not declare a route. infra routes hostnames to Workers.
+note: >-
+  Remove the fetch trigger once infra has the route. Set `workersDev` in the
+  same change: without `domains` and fetch triggers, cf serves the Worker on
+  workers.dev unless it is false.
+rule:
+  any:
+    - pattern: triggers.fetch($$$OPTIONS)
+    - kind: pair
+      all:
+        - has:
+            field: key
+            regex: ^["']?type["']?$
+        - has:
+            field: value
+            regex: ^["'`]fetch["'`]$
+  # A binding may carry any value to the Worker.
+  not:
+    inside:
+      stopBy: end
+      kind: pair
+      has:
+        field: key
+        regex: ^["']?env["']?$

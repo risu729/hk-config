@@ -35,6 +35,10 @@ in [`checks/cf/`](../../checks/cf) on every `cloudflare.config.ts`.
   installed npm packages, which some lint jobs do not have.
 - Any `domains` key fails, also an empty or conditional one. Keys inside `env`
   are values for the Worker and are ignored.
+- _Default:_ `triggers.fetch()` fails too. It declares a route, not a Custom
+  Domain, but it would also put a hostname that infra manages back into an
+  application. This rule goes beyond what risu asked for and can change without
+  a new decision from risu.
 - A Container with an `image` must state its `schedulingPolicy` in the same
   object, because the default applies when a spread does not bring one.
 - [`tests/cf-config.test.js`](../../tests/cf-config.test.js) compares the rules
