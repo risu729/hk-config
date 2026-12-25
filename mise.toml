@@ -17,12 +17,15 @@ shfmt = "3.15.0"
 "aqua:oxc-project/oxc/oxfmt" = "0.84.0"
 tombi = "1.12.4"
 rumdl = "0.4.4"
+ast-grep = "0.51.4"
 # required for npm backend
 node = "26.15.1"
 "npm:renovate" = { version = "45.50.1", trust_policy_excludes = [
   "@yarnpkg/libzip@3.2.2",
 ] }
 "npm:semantic-release" = "26.0.3"
+# tests/cf-config.test.js reads the deprecations that cf knows
+"npm:cf" = "1.4.0"
 
 [settings]
 # Create mise.lock for new configs as well (unset only maintains existing ones).
@@ -62,7 +65,7 @@ run = [
   "hk --cd tests/pick-all validate --deny-warnings",
   "hk --cd tests/pick-steps validate --deny-warnings",
   "pkl test tests/oxfmt.pkl tests/tombi.pkl tests/flags.pkl",
-  "bun test ./tests/package.test.js",
+  "bun test ./tests/package.test.js ./tests/cf-config.test.js",
 ]
 
 [hooks]

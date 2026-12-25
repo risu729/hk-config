@@ -211,6 +211,7 @@ All pickable step keys and the **mise tools** to install for each
 | `tofu-validate` | `opentofu` (read-only provider lock) |
 | `tofu-lint` | `tflint` (OpenTofu on POSIX) |
 | `golangci-lint-config` | `golangci-lint` v2 |
+| `cf-config` | `ast-grep` |
 | `clippy` | `cargo` |
 | `rustfmt` | `cargo` |
 | `cargo-deny` | `cargo-deny` |
@@ -273,6 +274,14 @@ steps = (helpers.pick(new Listing { "mise" })) {
   }
 }
 ```
+
+`cf-config` checks each `cloudflare.config.ts` for Custom Domains (`domains`)
+and for settings that `cf` calls deprecated, such as the `"default"` scheduling
+policy of a Container
+([ADR 0010](docs/adr/0010-check-cf-configs.md)). A repository with a Worker
+picks it once its configs pass. infra moves the existing hostnames to Worker
+routes and says when a config can drop its `domains`. For an exception, put
+`// ast-grep-ignore: <rule id>` and the reason above the line.
 
 `shellcheck` runs every optional check (`--enable=all`), including SC2312, which
 reports a command substitution whose failure is masked, such as `echo "$(cmd)"`.

@@ -1,0 +1,13 @@
+id: cf-no-queue-delivery-delay
+language: TypeScript
+severity: error
+message: The `deliveryDelay` of a queue binding is deprecated and has no effect.
+note: Set the delay on the queue itself.
+rule:
+  any:
+    - kind: pair
+      has:
+        field: key
+        regex: ^\[?["'`]?deliveryDelay["'`]?\]?$
+    - kind: shorthand_property_identifier
+      regex: ^deliveryDelay$

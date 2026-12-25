@@ -1,0 +1,8 @@
+id: cf-no-unsafe-metadata-binding
+language: TypeScript
+severity: error
+message: The binding type `unsafe:metadata` is deprecated.
+note: Use `bindings.versionMetadata()`.
+rule:
+  kind: string
+  regex: ^.unsafe:metadata.$

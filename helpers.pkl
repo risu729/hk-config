@@ -1153,6 +1153,117 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
           }
         }
       }
+      // ast-grep instead of a script: a hostname that is set only in a release, from an environment
+      // variable, is still in the source, and no installed package is needed (ADR 0010).
+      ["cf-config"] = new Config.Step {
+        glob = "**/cloudflare.config.ts"
+        check = new Config.CommandSpec {
+          command = new Config.Command {
+            argv =
+              List(
+                "ast-grep",
+                "scan",
+                "--inline-rules",
+                "{% raw %}"
+                  + List(
+                    read("checks/cf/no-custom-domains.yaml"),
+                    read("checks/cf/no-default-container-scheduling.yaml"),
+                    read("checks/cf/no-queue-delivery-delay.yaml"),
+                    read("checks/cf/no-unsafe-metadata-binding.yaml"),
+                  )
+                    .map((rule) -> rule.text)
+                    .join("---\n")
+                  + "{% endraw %}",
+                "{{files}}",
+              )
+          }
+          effect = "read"
+        }
+        tests {
+          local const file = "worker/cloudflare.config.ts"
+          ["accept routes, other scheduling policies and binding values"] = new Config.StepTest {
+            tmpdir = true
+            files = List(file)
+            write {
+              [file] =
+                """
+                const { domains } = settings; // domains: ["example.com"]
+                const box = defineContainer({ schedulingPolicy: "durable-object", images: { image: { dockerfile: "./Dockerfile" } } });
+                const near = defineContainer({ schedulingPolicy: "regional", image });
+                const derived = defineContainer({ ...near, image, schedulingPolicy });
+                export default defineConfig({
+                  worker: {
+                    triggers: [triggers.fetch({ pattern: "example.com/*" })],
+                    env: { LIST: bindings.json({ domains, image: "a.png", nested: { domains: [] } }) },
+                  },
+                  containers: [box, near, derived],
+                });
+
+                """
+            }
+          }
+          for (
+            source in
+              List(
+                "{ domains: isPreview ? [] : [\"example.com\"] }",
+                "{ ...(host ? { domains: [host] } : {}) }",
+                "{ domains }",
+                "{ \"domains\": [] }",
+                "{ [\"domains\"]: [] }",
+                "Object.assign(worker, worker.domains ??= [host])",
+              )
+          ) {
+            ["reject a Custom Domain in \(source)"] = new Config.StepTest {
+              tmpdir = true
+              files = List(file)
+              write { [file] = "export default defineConfig({ worker: \(source) });\n" }
+              expect {
+                code = 1
+                stdout = "cf-no-custom-domains"
+              }
+            }
+          }
+          for (
+            source in
+              List(
+                "{ image }",
+                "{ ...base, image }",
+                "{ image, schedulingPolicy: undefined }",
+                "{ image: { dockerfile: \"./Dockerfile\" }, schedulingPolicy: \"default\" }",
+                "{ ...base, schedulingPolicy: isPreview ? 'default' : \"regional\" }",
+              )
+          ) {
+            ["reject the default scheduling policy in \(source)"] = new Config.StepTest {
+              tmpdir = true
+              files = List(file)
+              write { [file] = "export default defineConfig({ containers: [\(source)] });\n" }
+              expect {
+                code = 1
+                stdout = "cf-no-default-container-scheduling"
+              }
+            }
+          }
+          for (
+            rule, binding in
+              Map(
+                "cf-no-queue-delivery-delay", "bindings.queue({ deliveryDelay: 5 })",
+                "cf-no-unsafe-metadata-binding", "{ type: \"unsafe:metadata\" }",
+              )
+          ) {
+            ["reject the binding \(binding)"] = new Config.StepTest {
+              tmpdir = true
+              files = List(file)
+              write {
+                [file] = "export default defineConfig({ worker: { env: { X: \(binding) } } });\n"
+              }
+              expect {
+                code = 1
+                stdout = rule
+              }
+            }
+          }
+        }
+      }
       ["tofu-validate"] = tofuValidate
       ["tofu-lint"] = tofuLintWith("/dev/null")
       ["rust"] = rust
