@@ -3,16 +3,22 @@ language: TypeScript
 severity: error
 message: The "default" scheduling policy, also used when unset, is deprecated.
 note: >-
-  Migrate the Container to `schedulingPolicy: "durable-object"`:
+  Set `schedulingPolicy` in the same object as `image`, and migrate the
+  Container to "durable-object":
   https://developers.cloudflare.com/containers/guides/migrate-to-durable-object-scheduling-policy/
 utils:
   policy:
     has:
       field: key
-      regex: ^["']?schedulingPolicy["']?$
+      # cf also reads `scheduling_policy` from the `unsafe` of a Container.
+      regex: ^\[?["'`]?(schedulingPolicy|scheduling_policy)["'`]?\]?$
   default:
-    kind: string
-    regex: ^.default.$
+    any:
+      - kind: string
+        regex: ^.default.$
+      - kind: template_string
+        regex: ^.default.$
+      - kind: undefined
 rule:
   any:
     - kind: pair
@@ -39,11 +45,17 @@ rule:
         - not:
             has:
               any:
-                - kind: spread_element
                 - kind: pair
                   matches: policy
                 - kind: shorthand_property_identifier
                   regex: ^schedulingPolicy$
+        # The names of `images` are free.
+        - not:
+            inside:
+              kind: pair
+              has:
+                field: key
+                regex: ^["']?images["']?$
         # A binding may carry any key to the Worker.
         - not:
             inside:
@@ -51,4 +63,4 @@ rule:
               kind: pair
               has:
                 field: key
-                regex: ^env$
+                regex: ^["']?env["']?$

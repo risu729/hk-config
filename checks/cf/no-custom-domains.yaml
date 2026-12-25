@@ -8,13 +8,15 @@ rule:
     - kind: pair
       has:
         field: key
-        regex: ^(domains|"domains"|'domains'|\["domains"\]|\['domains'\])$
+        regex: ^\[?["'`]?domains["'`]?\]?$
     - kind: shorthand_property_identifier
       regex: ^domains$
-    - kind: assignment_expression
+    - any:
+        - kind: assignment_expression
+        - kind: augmented_assignment_expression
       has:
         field: left
-        regex: \.domains$
+        regex: (\.domains|\[["'`]domains["'`]\])$
   # A binding may carry any key to the Worker.
   not:
     inside:
@@ -22,4 +24,4 @@ rule:
       kind: pair
       has:
         field: key
-        regex: ^env$
+        regex: ^["']?env["']?$

@@ -8,6 +8,6 @@ rule:
     - kind: pair
       has:
         field: key
-        regex: ^["']?deliveryDelay["']?$
+        regex: ^\[?["'`]?deliveryDelay["'`]?\]?$
     - kind: shorthand_property_identifier
       regex: ^deliveryDelay$

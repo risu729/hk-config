@@ -19,6 +19,8 @@ What cf 1.4.0 calls deprecated in a `cloudflare.config.ts`:
   `schedulingPolicy`.
 - `deliveryDelay` of a queue binding. `cf build` and `cf deploy` warn that it is
   deprecated and has no effect.
+- A binding of the type `unsafe:metadata`, which `bindings.versionMetadata()`
+  replaces. Both commands warn about it too.
 
 Settings that cf has removed need no rule: its schema rejects unknown keys.
 
@@ -33,9 +35,12 @@ in [`checks/cf/`](../../checks/cf) on every `cloudflare.config.ts`.
   installed npm packages, which some lint jobs do not have.
 - Any `domains` key fails, also an empty or conditional one. Keys inside `env`
   are values for the Worker and are ignored.
+- A Container with an `image` must state its `schedulingPolicy` in the same
+  object, because the default applies when a spread does not bring one.
 - [`tests/cf-config.test.js`](../../tests/cf-config.test.js) compares the rules
-  with the deprecations in the cf release pinned in `mise.toml`. A cf update
-  that adds one fails CI here until a rule covers it.
+  with the deprecation warnings in the cf release pinned in `mise.toml`, and
+  with the comments in its config types. A cf update that adds one fails CI here
+  until a rule covers it. Warnings that cf builds in a variable are not found.
 - Nothing picks the step by default, so a release does not break a repository
   that still declares a hostname. Each one picks it once its configs pass.
 
@@ -50,6 +55,7 @@ in [`checks/cf/`](../../checks/cf) on every `cloudflare.config.ts`.
 
 ## Consequences
 
-- A `domains` key that a config imports from another file is not seen.
+- The rules see only the text of the config. A `domains` key from another file
+  and a policy name in a variable are not found.
 - Legacy `wrangler.jsonc` files are not checked.
 - Repositories that pick the step add `ast-grep` to `mise.toml`.

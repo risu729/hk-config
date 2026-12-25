@@ -275,13 +275,13 @@ steps = (helpers.pick(new Listing { "mise" })) {
 }
 ```
 
-`cf-config` checks each `cloudflare.config.ts` for settings that no Worker
-should use: Custom Domains (`domains`), and the settings that `cf` calls
-deprecated, which are the `"default"` scheduling policy of a Container, set or
-implied, and `deliveryDelay` of a queue binding
+`cf-config` checks each `cloudflare.config.ts` for Custom Domains (`domains`)
+and for settings that `cf` calls deprecated, such as the `"default"` scheduling
+policy of a Container
 ([ADR 0010](docs/adr/0010-check-cf-configs.md)). A repository with a Worker
-picks it once its configs declare no `domains`. infra moves the existing
-hostnames to Worker routes and says when a config can drop them.
+picks it once its configs pass. infra moves the existing hostnames to Worker
+routes and says when a config can drop its `domains`. For an exception, put
+`// ast-grep-ignore: <rule id>` and the reason above the line.
 
 `shellcheck` runs every optional check (`--enable=all`), including SC2312, which
 reports a command substitution whose failure is masked, such as `echo "$(cmd)"`.

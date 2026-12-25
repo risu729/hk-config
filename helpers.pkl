@@ -1169,6 +1169,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
                     read("checks/cf/no-custom-domains.yaml"),
                     read("checks/cf/no-default-container-scheduling.yaml"),
                     read("checks/cf/no-queue-delivery-delay.yaml"),
+                    read("checks/cf/no-unsafe-metadata-binding.yaml"),
                   )
                     .map((rule) -> rule.text)
                     .join("---\n")
@@ -1187,9 +1188,9 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
               [file] =
                 """
                 const { domains } = settings; // domains: ["example.com"]
-                const box = defineContainer({ schedulingPolicy: "durable-object", images: {} });
+                const box = defineContainer({ schedulingPolicy: "durable-object", images: { image: { dockerfile: "./Dockerfile" } } });
                 const near = defineContainer({ schedulingPolicy: "regional", image });
-                const derived = defineContainer({ ...near, image });
+                const derived = defineContainer({ ...near, image, schedulingPolicy });
                 export default defineConfig({
                   worker: {
                     triggers: [triggers.fetch({ pattern: "example.com/*" })],
@@ -1209,6 +1210,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
                 "{ domains }",
                 "{ \"domains\": [] }",
                 "{ [\"domains\"]: [] }",
+                "Object.assign(worker, worker.domains ??= [host])",
               )
           ) {
             ["reject a Custom Domain in \(source)"] = new Config.StepTest {
@@ -1225,6 +1227,8 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
             source in
               List(
                 "{ image }",
+                "{ ...base, image }",
+                "{ image, schedulingPolicy: undefined }",
                 "{ image: { dockerfile: \"./Dockerfile\" }, schedulingPolicy: \"default\" }",
                 "{ ...base, schedulingPolicy: isPreview ? 'default' : \"regional\" }",
               )
@@ -1239,16 +1243,23 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
               }
             }
           }
-          ["reject a delivery delay of a queue binding"] = new Config.StepTest {
-            tmpdir = true
-            files = List(file)
-            write {
-              [file] =
-                "export default defineConfig({ worker: { env: { Q: bindings.queue({ deliveryDelay: 5 }) } } });\n"
-            }
-            expect {
-              code = 1
-              stdout = "cf-no-queue-delivery-delay"
+          for (
+            rule, binding in
+              Map(
+                "cf-no-queue-delivery-delay", "bindings.queue({ deliveryDelay: 5 })",
+                "cf-no-unsafe-metadata-binding", "{ type: \"unsafe:metadata\" }",
+              )
+          ) {
+            ["reject the binding \(binding)"] = new Config.StepTest {
+              tmpdir = true
+              files = List(file)
+              write {
+                [file] = "export default defineConfig({ worker: { env: { X: \(binding) } } });\n"
+              }
+              expect {
+                code = 1
+                stdout = rule
+              }
             }
           }
         }
