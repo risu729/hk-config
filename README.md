@@ -410,7 +410,7 @@ the `hk.pkl` of each `subprojects` entry: the `pkl` step skips those files.
 ### Updating
 
 Extend [`renovate-config`](https://github.com/risu729/renovate-config) in your
-repo — it bumps `presets.pkl` and `helpers.pkl` URL tags in `hk.pkl`.
+repo — it bumps the package version in `hk.pkl`.
 
 ## Layout
 
@@ -418,7 +418,8 @@ repo — it bumps `presets.pkl` and `helpers.pkl` URL tags in `hk.pkl`.
 | ------ | --------- |
 | `presets.pkl` | `min_hk_version`, `recheck_after_fix` (no hooks) |
 | `helpers.pkl` | `lintSteps()`, `pick()`, `standardHooks()`, `builtins()` |
-| `tombi.toml` | Shared tombi configuration for consumers to `extends` |
+| `PklProject` | The Pkl package that a release publishes |
+| `release/package.mjs` | Builds the package in the release job |
 | `hk.pkl` | In-repo dogfood |
 | `AGENTS.md` | How to add catalog entries |
 

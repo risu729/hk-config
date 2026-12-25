@@ -545,9 +545,11 @@ Release with a `fix:` commit when consumers need the new hk version.
 Each release carries a Pkl package, one ZIP with the modules and the files they
 read ([ADR 0009](docs/adr/0009-publish-a-pkl-package.md)).
 [`release/package.mjs`](release/package.mjs) builds it before the tag is pushed,
-so a failed build releases nothing. [`PklProject`](PklProject) lists what stays
-out of the ZIP; add new files that consumers do not need to it. `mise run test`
-builds the package and loads every catalog step from it, as a consumer would.
+so a failed build releases nothing. When an upload fails after that, delete the
+draft release and the tag and rerun the job. [`PklProject`](PklProject) lists
+what stays out of the ZIP; add new files that consumers do not need to it.
+`mise run test` builds the package and loads every catalog step from it, as a
+consumer would.
 
 ## Change Workflow
 

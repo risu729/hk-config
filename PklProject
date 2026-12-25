@@ -11,7 +11,7 @@ package {
   packageZipUrl =
     "https://github.com/risu729/repo-checks/releases/download/v\(version)/\(name)@\(version).zip"
   // Replaces the default list, which also excludes the `.ryl.toml` that helpers.pkl reads. Ship
-  // only the modules and the files they read.
+  // only the modules, the files they read and the license.
   exclude = new Listing {
     "PklProject"
     "*.md"
