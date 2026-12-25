@@ -57,5 +57,9 @@ in [`checks/cf/`](../../checks/cf) on every `cloudflare.config.ts`.
 
 - The rules see only the text of the config. A `domains` key from another file
   and a policy name in a variable are not found.
+- Removing `domains` can publish a Worker on workers.dev, because `workersDev`
+  defaults to `true` without `domains` and fetch triggers. The message says so.
+  The step does not require `workersDev: false`: some Workers use workers.dev on
+  purpose.
 - Legacy `wrangler.jsonc` files are not checked.
 - Repositories that pick the step add `ast-grep` to `mise.toml`.

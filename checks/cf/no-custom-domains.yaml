@@ -2,7 +2,10 @@ id: cf-no-custom-domains
 language: TypeScript
 severity: error
 message: Do not declare a Custom Domain. infra routes hostnames to Workers.
-note: Remove `domains`, also when it is empty or set only under a condition.
+note: >-
+  Remove `domains`, also when it is empty or set only under a condition. Set
+  `workersDev` in the same change: without `domains` and fetch triggers, cf
+  serves the Worker on workers.dev unless it is false.
 rule:
   any:
     - kind: pair
