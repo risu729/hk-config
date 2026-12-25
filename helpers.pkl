@@ -1195,7 +1195,7 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
                 export default defineConfig({
                   worker: {
                     triggers: [triggers.scheduled({ schedule: "0 * * * *" })],
-                    env: { LIST: bindings.json({ domains, image: "a.png", nested: { domains: [] } }) },
+                    env: { LIST: bindings.json({ domains, image: "a.png", nested: { domains: [], type: "fetch" } }) },
                   },
                   containers: [box, near, derived],
                 });
@@ -1228,7 +1228,10 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
             source in
               List(
                 "triggers.fetch({ pattern: \"example.com/*\" })",
+                "triggers?.[\"fetch\"]({ pattern: \"example.com/*\" })",
+                "...hosts.map((pattern) => cf.triggers.fetch({ pattern }))",
                 "{ type: \"fetch\", pattern: \"example.com/*\" }",
+                "{ [\"type\"]: \"fetch\" as const, pattern }",
               )
           ) {
             ["reject the route \(source)"] = new Config.StepTest {

@@ -59,10 +59,11 @@ in [`checks/cf/`](../../checks/cf) on every `cloudflare.config.ts`.
 
 ## Consequences
 
-- The rules see only the text of the config. A `domains` key from another file
-  and a policy name in a variable are not found.
-- Removing `domains` can publish a Worker on workers.dev, because `workersDev`
-  defaults to `true` without `domains` and fetch triggers. The message says so.
+- The rules see only the text of the config. A `domains` key from another file,
+  a policy name in a variable and a renamed `triggers` import are not found.
+- Removing the last hostname can publish a Worker on workers.dev, because
+  `workersDev` defaults to `true` without `domains` and fetch triggers. The
+  messages say so.
   The step does not require `workersDev: false`: some Workers use workers.dev on
   purpose.
 - Legacy `wrangler.jsonc` files are not checked.

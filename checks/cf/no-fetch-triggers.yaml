@@ -6,17 +6,31 @@ note: >-
   Remove the fetch trigger once infra has the route. Set `workersDev` in the
   same change: without `domains` and fetch triggers, cf serves the Worker on
   workers.dev unless it is false.
+utils:
+  fetch:
+    any:
+      - kind: string
+        regex: ^.fetch.$
+      - kind: template_string
+        regex: ^.fetch.$
 rule:
   any:
-    - pattern: triggers.fetch($$$OPTIONS)
+    - kind: call_expression
+      has:
+        field: function
+        regex: \btriggers\s*!?\s*(\??\.\s*fetch|(\?\.)?\s*\[["'`]fetch["'`]\])$
     - kind: pair
       all:
         - has:
             field: key
-            regex: ^["']?type["']?$
+            regex: ^\[?["'`]?type["'`]?\]?$
         - has:
             field: value
-            regex: ^["'`]fetch["'`]$
+            any:
+              - matches: fetch
+              - has:
+                  stopBy: end
+                  matches: fetch
   # A binding may carry any value to the Worker.
   not:
     inside:
