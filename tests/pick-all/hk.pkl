@@ -4,9 +4,12 @@ amends "../../presets.pkl"
 
 import "../../helpers.pkl"
 
+// `withNativeOxfmt` also loads oxfmt.pkl, which tests/package.test.js needs in the package.
 steps =
-  helpers.pick(new Listing {
-    for (name in helpers.lintSteps().keys) {
-      name
-    }
-  })
+  helpers.withNativeOxfmt(
+    helpers.pick(new Listing {
+      for (name in helpers.lintSteps().keys) {
+        name
+      }
+    }),
+  )

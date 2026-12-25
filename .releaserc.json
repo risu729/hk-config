@@ -16,9 +16,11 @@
         }
       }
     ],
+    "./release/package.mjs",
     [
       "@semantic-release/github",
       {
+        "assets": "dist/*",
         "successComment": false,
         "failCommentCondition": false
       }

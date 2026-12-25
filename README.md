@@ -29,12 +29,13 @@ alerts. See [mise audit](https://mise.jdx.dev/cli/audit.html).
 
 ## Usage
 
-Use the latest hk. Replace `<version>` with a repo-checks release tag or
-commit.
+Use the latest hk. Replace `<version>` with a repo-checks release, such as
+`12.0.0`. hk downloads the release's ZIP once and keeps it in
+`HK_PKL_CACHE_DIR` ([ADR 0009](docs/adr/0009-publish-a-pkl-package.md)).
 
 ```pkl
-amends "https://raw.githubusercontent.com/risu729/repo-checks/<version>/presets.pkl"
-import "https://raw.githubusercontent.com/risu729/repo-checks/<version>/helpers.pkl"
+amends "package://github.com/risu729/repo-checks/releases/download/v<version>/repo-checks@<version>#/presets.pkl"
+import "package://github.com/risu729/repo-checks/releases/download/v<version>/repo-checks@<version>#/helpers.pkl"
 
 steps = helpers.pick(new Listing {
   "github-actions"
@@ -189,17 +190,11 @@ for rc discovery. For OpenTofu, `helpers.tofuLintWith(null)` restores TFLint
 discovery in each module. Pass an explicit config path to avoid personal
 settings. The catalog uses `/dev/null`.
 
-The `tombi` steps read the consumer's `tombi.toml`. Extend this repository's
-[`tombi.toml`](tombi.toml) at the same release as `presets.pkl` (tombi ≥
-1.11.0), and add only repository-specific settings, such as `[[schemas]]`, below
-it:
-
-```toml
-extends = ["https://raw.githubusercontent.com/risu729/repo-checks/<version>/tombi.toml"]
-```
-
-tombi downloads the extended file and keeps it in its cache for a day
-(`TOMBI_CACHE_TTL`); a lint with an empty or expired cache needs network access.
+The `tombi` steps read the consumer's `tombi.toml`. Add one only for
+repository-specific settings, such as `[[schemas]]`: the lint step already fails
+on warnings. tombi downloads the schema catalog and the schemas and keeps them
+for a day (`TOMBI_CACHE_TTL`); a lint with an empty or expired cache needs
+network access.
 
 #### Steps
 
@@ -354,8 +349,8 @@ creating a configuration file in each repository.
 first consumer. Keep repository-specific preparation and inputs local.
 
 ```pkl
-amends "https://raw.githubusercontent.com/risu729/repo-checks/<version>/presets.pkl"
-import "https://raw.githubusercontent.com/risu729/repo-checks/<version>/helpers.pkl"
+amends "package://github.com/risu729/repo-checks/releases/download/v<version>/repo-checks@<version>#/presets.pkl"
+import "package://github.com/risu729/repo-checks/releases/download/v<version>/repo-checks@<version>#/helpers.pkl"
 
 steps = (helpers.pick(new Listing {
   "tombi-format"
@@ -415,7 +410,7 @@ the `hk.pkl` of each `subprojects` entry: the `pkl` step skips those files.
 ### Updating
 
 Extend [`renovate-config`](https://github.com/risu729/renovate-config) in your
-repo — it bumps `presets.pkl` and `helpers.pkl` URL tags in `hk.pkl`.
+repo — it bumps the package version in `hk.pkl`.
 
 ## Layout
 
@@ -423,7 +418,8 @@ repo — it bumps `presets.pkl` and `helpers.pkl` URL tags in `hk.pkl`.
 | ------ | --------- |
 | `presets.pkl` | `min_hk_version`, `recheck_after_fix` (no hooks) |
 | `helpers.pkl` | `lintSteps()`, `pick()`, `standardHooks()`, `builtins()` |
-| `tombi.toml` | Shared tombi configuration for consumers to `extends` |
+| `PklProject` | The Pkl package that a release publishes |
+| `release/package.mjs` | Builds the package in the release job |
 | `hk.pkl` | In-repo dogfood |
 | `AGENTS.md` | How to add catalog entries |
 

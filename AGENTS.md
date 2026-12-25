@@ -468,7 +468,7 @@ with the
 sets top-level `steps` (or uses `standardHooks()` for explicit hooks).
 [Renovate](.github/renovate.json5) bumps hk `package://…` imports;
 [`renovate-config`](https://github.com/risu729/renovate-config) bumps
-`repo-checks` raw URL tags in consumer `hk.pkl`.
+the `repo-checks` package version in consumer `hk.pkl`.
 
 ## Checklist for new steps
 
@@ -541,6 +541,15 @@ pin (see [Related Repositories](#related-repositories)).
 Renovate's updates of the hk `package://` imports and `min_hk_version` in
 `presets.pkl` and `helpers.pkl` are `chore(deps)` commits and do not release.
 Release with a `fix:` commit when consumers need the new hk version.
+
+Each release carries a Pkl package, one ZIP with the modules and the files they
+read ([ADR 0009](docs/adr/0009-publish-a-pkl-package.md)).
+[`release/package.mjs`](release/package.mjs) builds it before the tag is pushed,
+so a failed build releases nothing. When an upload fails after that, delete the
+draft release and the tag and rerun the job. [`PklProject`](PklProject) lists
+what stays out of the ZIP; add new files that consumers do not need to it.
+`mise run test` builds the package and loads every catalog step from it, as a
+consumer would.
 
 ## Change Workflow
 
@@ -647,8 +656,8 @@ released version, and Renovate updates the pin.
   `extends: ["github>risu729/renovate-config#3.23.2"]`.
 - [repo-checks](https://github.com/risu729/repo-checks) provides hk
   `presets.pkl` and `helpers.pkl`. Consumers amend and import them in `hk.pkl`
-  by tagged URL, for example
-  `https://raw.githubusercontent.com/risu729/repo-checks/v3.1.0/presets.pkl`.
+  from the package of a release, for example
+  `package://github.com/risu729/repo-checks/releases/download/v12.0.0/repo-checks@12.0.0#/presets.pkl`.
 - [tsconfigs](https://github.com/risu729/tsconfigs) provides the npm package
   `@risu729/tsconfigs`. Consumers pin it in `package.json`, for example
   `"@risu729/tsconfigs": "3.0.1"`, and extend it from `tsconfig.json`.

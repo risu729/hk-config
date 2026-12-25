@@ -31,18 +31,5 @@
       matchStrings: ['min_hk_version = "(?<currentValue>[^"]+)"'],
       autoReplaceStringTemplate: 'min_hk_version = "{{{newValue}}}"',
     },
-    {
-      customType: "regex",
-      description: "Updates repo-checks version in README examples",
-      managerFilePatterns: ["/(^|/)README\\.md$/"],
-      datasourceTemplate: "github-releases",
-      depNameTemplate: "repo-checks",
-      packageNameTemplate: "risu729/repo-checks",
-      extractVersionTemplate: "^v(?<version>.+)$",
-      matchStrings: [
-        "https://raw\\.githubusercontent\\.com/risu729/repo-checks/v(?<currentValue>[^/]+)/",
-      ],
-      autoReplaceStringTemplate: "https://raw.githubusercontent.com/risu729/repo-checks/v{{{newValue}}}/",
-    },
   ],
 }
