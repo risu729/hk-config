@@ -20,7 +20,7 @@ rumdl = "0.4.4"
 ast-grep = "0.51.4"
 # required for npm backend
 node = "26.15.1"
-"npm:renovate" = { version = "45.50.1", trust_policy_excludes = [
+"npm:renovate" = { version = "45.50.3", trust_policy_excludes = [
   "@yarnpkg/libzip@3.2.2",
 ] }
 "npm:semantic-release" = "26.0.3"
