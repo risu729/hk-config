@@ -6,11 +6,12 @@ import "../helpers.pkl"
 // Exercise the steps whose policy differs here: the stricter
 // arbitre policy, pkl-format without the builtin's `sh -c` script, strict ryl without its diff
 // probe, the custom mise lockfile check, the repository, Renovate and mise policies, shellcheck with its optional
-// checks and golangci-lint configuration validation. Keep the betterleaks regression for paths
-// that look like flags, now covered by the builtin tests.
+// checks, golangci-lint configuration validation and the ast-grep rules for cf configs. Keep the
+// betterleaks regression for paths that look like flags, now covered by the builtin tests.
 local picked =
   helpers.pick(new Listing {
     "golangci-lint-config"
+    "cf-config"
     "ryl-format"
     "arbitre"
     "pkl-format"

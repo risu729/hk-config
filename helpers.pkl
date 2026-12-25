@@ -1153,6 +1153,106 @@ function lintSteps(): Mapping<String, Config.Step | Config.Group> =
           }
         }
       }
+      // ast-grep instead of a script: a hostname that is set only in a release, from an environment
+      // variable, is still in the source, and no installed package is needed (ADR 0010).
+      ["cf-config"] = new Config.Step {
+        glob = "**/cloudflare.config.ts"
+        check = new Config.CommandSpec {
+          command = new Config.Command {
+            argv =
+              List(
+                "ast-grep",
+                "scan",
+                "--inline-rules",
+                "{% raw %}"
+                  + List(
+                    read("checks/cf/no-custom-domains.yaml"),
+                    read("checks/cf/no-default-container-scheduling.yaml"),
+                    read("checks/cf/no-queue-delivery-delay.yaml"),
+                  )
+                    .map((rule) -> rule.text)
+                    .join("---\n")
+                  + "{% endraw %}",
+                "{{files}}",
+              )
+          }
+          effect = "read"
+        }
+        tests {
+          local const file = "worker/cloudflare.config.ts"
+          ["accept routes, other scheduling policies and binding values"] = new Config.StepTest {
+            tmpdir = true
+            files = List(file)
+            write {
+              [file] =
+                """
+                const { domains } = settings; // domains: ["example.com"]
+                const box = defineContainer({ schedulingPolicy: "durable-object", images: {} });
+                const near = defineContainer({ schedulingPolicy: "regional", image });
+                const derived = defineContainer({ ...near, image });
+                export default defineConfig({
+                  worker: {
+                    triggers: [triggers.fetch({ pattern: "example.com/*" })],
+                    env: { LIST: bindings.json({ domains, image: "a.png", nested: { domains: [] } }) },
+                  },
+                  containers: [box, near, derived],
+                });
+
+                """
+            }
+          }
+          for (
+            source in
+              List(
+                "{ domains: isPreview ? [] : [\"example.com\"] }",
+                "{ ...(host ? { domains: [host] } : {}) }",
+                "{ domains }",
+                "{ \"domains\": [] }",
+                "{ [\"domains\"]: [] }",
+              )
+          ) {
+            ["reject a Custom Domain in \(source)"] = new Config.StepTest {
+              tmpdir = true
+              files = List(file)
+              write { [file] = "export default defineConfig({ worker: \(source) });\n" }
+              expect {
+                code = 1
+                stdout = "cf-no-custom-domains"
+              }
+            }
+          }
+          for (
+            source in
+              List(
+                "{ image }",
+                "{ image: { dockerfile: \"./Dockerfile\" }, schedulingPolicy: \"default\" }",
+                "{ ...base, schedulingPolicy: isPreview ? 'default' : \"regional\" }",
+              )
+          ) {
+            ["reject the default scheduling policy in \(source)"] = new Config.StepTest {
+              tmpdir = true
+              files = List(file)
+              write { [file] = "export default defineConfig({ containers: [\(source)] });\n" }
+              expect {
+                code = 1
+                stdout = "cf-no-default-container-scheduling"
+              }
+            }
+          }
+          ["reject a delivery delay of a queue binding"] = new Config.StepTest {
+            tmpdir = true
+            files = List(file)
+            write {
+              [file] =
+                "export default defineConfig({ worker: { env: { Q: bindings.queue({ deliveryDelay: 5 }) } } });\n"
+            }
+            expect {
+              code = 1
+              stdout = "cf-no-queue-delivery-delay"
+            }
+          }
+        }
+      }
       ["tofu-validate"] = tofuValidate
       ["tofu-lint"] = tofuLintWith("/dev/null")
       ["rust"] = rust

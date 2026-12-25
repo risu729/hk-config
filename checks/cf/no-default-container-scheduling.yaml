@@ -1,0 +1,54 @@
+id: cf-no-default-container-scheduling
+language: TypeScript
+severity: error
+message: The "default" scheduling policy, also used when unset, is deprecated.
+note: >-
+  Migrate the Container to `schedulingPolicy: "durable-object"`:
+  https://developers.cloudflare.com/containers/guides/migrate-to-durable-object-scheduling-policy/
+utils:
+  policy:
+    has:
+      field: key
+      regex: ^["']?schedulingPolicy["']?$
+  default:
+    kind: string
+    regex: ^.default.$
+rule:
+  any:
+    - kind: pair
+      all:
+        - matches: policy
+        - has:
+            field: value
+            any:
+              - matches: default
+              - has:
+                  stopBy: end
+                  matches: default
+    # A Container with the "durable-object" policy has `images`, others `image`.
+    - kind: object
+      all:
+        - has:
+            any:
+              - kind: pair
+                has:
+                  field: key
+                  regex: ^["']?image["']?$
+              - kind: shorthand_property_identifier
+                regex: ^image$
+        - not:
+            has:
+              any:
+                - kind: spread_element
+                - kind: pair
+                  matches: policy
+                - kind: shorthand_property_identifier
+                  regex: ^schedulingPolicy$
+        # A binding may carry any key to the Worker.
+        - not:
+            inside:
+              stopBy: end
+              kind: pair
+              has:
+                field: key
+                regex: ^env$
